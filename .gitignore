@@ -10,3 +10,7 @@ coverage/
 backend/data/*.json
 YojanaSathi-AI/
 YojanaSathi-AI.zip
+
+# Never commit runtime credentials or citizen data
+backend/data/.runtime-secret
+backend/data/yojanasathi-db.json*
