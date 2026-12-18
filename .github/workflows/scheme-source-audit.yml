@@ -1,0 +1,48 @@
+name: Scheme source audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * 1'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/import-schemes.mjs
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const rows=JSON.parse(fs.readFileSync('backend/data/bulk-schemes.json','utf8'));
+          const phase=r=>/madhya pradesh/i.test(r['State / UT / Ministry']||'')?1:r.Level==='Central Government'?2:3;
+          const sorted=rows.sort((a,b)=>phase(a)-phase(b));
+          const report=[];
+          for(const r of sorted){
+            const slug=r['Scheme Slug'];
+            if(!/^[a-z0-9-]+$/.test(slug||''))continue;
+            report.push({phase:phase(r),slug,name:r['Scheme Name'],source:'https://www.myscheme.gov.in/schemes/'+slug,status:'manual-content-review-required'});
+          }
+          // Check a bounded rotating batch; never promote records based on HTTP status.
+          const offset=(Math.floor(Date.now()/604800000)*100)%report.length;
+          const batch=report.slice(offset,offset+100);
+          for(const r of batch){
+            try{
+              const res=await fetch(r.source,{signal:AbortSignal.timeout(8000),redirect:'manual'});
+              r.httpStatus=res.status;
+              await res.body?.cancel();
+            }catch{r.httpStatus='unreachable';}
+            await new Promise(r=>setTimeout(r,1000));
+          }
+          fs.writeFileSync('scheme-audit.json',JSON.stringify({date:new Date().toISOString(),total:report.length,checked:batch.length,offset,records:report},null,2));
+          console.log(JSON.stringify({total:report.length,checked:batch.length,fullyVerified:0,offset}));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scheme-source-audit
+          path: scheme-audit.json
+          retention-days: 30
