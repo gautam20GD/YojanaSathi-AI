@@ -10,7 +10,7 @@ const router = Router();
 
 const profileUpdateSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
-  age: z.union([z.number().int().min(0).max(120), z.null()]).optional(),
+  age: z.union([z.number().int().min(1, 'Age must be between 1 and 120 years.').max(120, 'Age must be between 1 and 120 years.'), z.null()]).optional(),
   dateOfBirth: z.string().max(32).optional().default(''),
   gender: z.enum(['Female', 'Male', 'Other', 'Prefer Not to Say', '']).optional().default(''),
   state: z.string().max(80).optional().default(''),
