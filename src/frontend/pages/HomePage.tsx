@@ -65,12 +65,12 @@ export function HomePage() {
                 onError={e => { e.currentTarget.style.display = "none"; }}
                 alt="Prime Minister chairing the Semiconductor Executives roundtable, September 2024"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 h-full w-full object-cover lg:h-full"
+                className="absolute inset-0 z-10 h-full w-full object-cover lg:h-full"
               />
               <div className="flex min-h-[280px] h-full items-center justify-center p-8 text-center text-white"><div><ShieldCheck className="mx-auto mb-4 h-16 w-16"/><p className="text-2xl font-bold">YojanaSathi AI</p><p className="mt-2">Discover • Understand • Apply • Track</p></div></div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
+              <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
                 <p className="font-display text-sm font-semibold">
-                  {t.brand.name} — {t.brand.tagline}<span className="block text-xs">Photo: Prime Minister’s Office, 10 September 2024</span>
+                  {t.brand.name} — {t.brand.tagline}
                 </p>
               </div>
             </div>
@@ -78,6 +78,7 @@ export function HomePage() {
         </div>
       </section>
 
+      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://www.pmindia.gov.in/" className="hover:underline">Hero photo source: Prime Minister’s Office</a></p>
       {/* How YojanaSathi AI Works */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
