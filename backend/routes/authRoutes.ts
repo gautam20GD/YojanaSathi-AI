@@ -12,7 +12,7 @@ const router = Router();
 
 const registerSchema = z
   .object({
-    fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
+    fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120).regex(/^[\p{L}\p{M} .’'-]+$/u, 'Enter a valid name without numbers or symbols.'),
     email: z.string().trim().email('Please enter a valid email address.').max(180),
     password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
     confirmPassword: z.string().min(8).max(128),
