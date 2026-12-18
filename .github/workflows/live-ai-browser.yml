@@ -29,6 +29,7 @@ jobs:
               console.log('images',JSON.stringify(await page.locator('img').evaluateAll(imgs=>imgs.map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0})))));
               await page.goto(base+'/schemes',{waitUntil:'networkidle'});
               console.log('scheme cards',await page.locator('article').count());
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Scheme layout overflow');
               assert.ok(await page.locator('article').count()>0);
               await page.close();
             }
@@ -48,6 +49,16 @@ jobs:
             assert.ok(j.assistantMessage?.content?.length>20);
             assert.ok(j.assistantMessage?.citations?.some(c=>c.schemeName.includes('PM-KISAN')), 'PM-KISAN answer must cite the matching registry record');
             assert.equal(j.couldVerify,true);
+            for (const question of [
+              {message:'Explain PM-KISAN in simple Roman Hindi (Hinglish).',language:'hi'},
+              {message:'Is approval guaranteed for a government scheme?',language:'en'}
+            ]) {
+              const reply=await fetch(base+'/api/ai/chat',{method:'POST',headers,body:JSON.stringify({...question,includeProfile:false}),signal:AbortSignal.timeout(90000)});
+              const body=await reply.json();
+              console.log('Additional AI check',question.language,reply.status);
+              assert.equal(reply.status,200);
+              assert.ok(body.assistantMessage?.content?.length>20);
+            }
           }finally{
             const d=await fetch(base+'/api/auth/account',{method:'DELETE',headers});console.log('test account cleanup',d.status);
           }
