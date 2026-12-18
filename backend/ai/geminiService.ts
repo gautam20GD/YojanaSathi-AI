@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 import type {
   ChatMessageRecord,
   EligibilityResult,
@@ -30,12 +30,29 @@ function getGeminiClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: 30000,
+      timeout: 12000,
       headers: {
         'User-Agent': 'aistudio-build',
       },
     },
   });
+}
+
+async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleGenAI['models']['generateContent']>[0]) {
+  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+  let last: unknown;
+  for (const model of models) {
+    try {
+      return await ai.models.generateContent({...request, model});
+    } catch (error) {
+      last = error;
+      const status = Number((error as {status?: number; statusCode?: number})?.status || (error as {statusCode?: number})?.statusCode);
+      const message = error instanceof Error ? error.message : String(error);
+      if (![404,429,500,502,503,504].includes(status) && !/UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|timeout|fetch failed/i.test(message)) throw error;
+      console.warn('[Gemini fallback]', {model, status});
+    }
+  }
+  throw last;
 }
 
 export function mapGeminiError(error: unknown): { status: number; code: string; message: string } {
@@ -98,7 +115,7 @@ export async function generateAssistantReply(params: {
   const activeSchemes = params.schemes.filter((s) => s.verificationStatus !== 'Archived' && s.verificationStatus !== 'Draft');
   const terms = params.userMessage.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
   const normalized = params.userMessage.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-  const ranked = activeSchemes.map(s => ({s, score: (s.verificationStatus === 'Verified' ? 15 : 0) + (s.shortCode.length >= 4 && normalized.includes(s.shortCode.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')) ? 1000 : 0) + terms.reduce((n,t) => n + (s.name.toLowerCase().includes(t) ? 5 : 0) + (s.categories.join(' ').toLowerCase().includes(t) ? 3 : 0) + (s.officialDescription.toLowerCase().includes(t) ? 1 : 0), 0)})).sort((a,b)=>b.score-a.score).slice(0,20).map(x=>x.s);
+  const ranked = activeSchemes.map(s => ({s, score: (s.verificationStatus === 'Verified' ? 15 : 0) + ((s.shortCode || '').length >= 4 && normalized.includes(s.shortCode.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')) ? 1000 : 0) + terms.reduce((n,t) => n + (s.name.toLowerCase().includes(t) ? 5 : 0) + (s.categories.join(' ').toLowerCase().includes(t) ? 3 : 0) + (s.officialDescription.toLowerCase().includes(t) ? 1 : 0), 0)})).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.s);
   const schemeContext = ranked
     .map((s) => {
       const elig = params.eligibilityResults?.find((e) => e.schemeId === s.id);
@@ -154,12 +171,11 @@ ${conversationHistoryText || '(New conversation)'}
 CITIZEN QUESTION:
 ${params.userMessage}`;
 
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+  const response = await generateWithFallback(ai, {
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
     contents: prompt,
     config: {
       systemInstruction,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -247,12 +263,11 @@ ${params.rawText ? `\nPASTE / EXTRACTED TEXT:\n${params.rawText}` : '\nExamine t
   }
   parts.push({ text: textPrompt });
 
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+  const response = await generateWithFallback(ai, {
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
     contents: { parts },
     config: {
       systemInstruction,
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
