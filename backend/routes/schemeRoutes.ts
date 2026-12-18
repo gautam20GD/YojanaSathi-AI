@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { localizeScheme } from '../data/schemeTranslations/index.ts';
 import { getDb, mutateDb } from '../db/store.ts';
-import type { AuthenticatedRequest } from '../middleware/auth.ts';
+import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.ts';
 import { evaluateAllSchemes, evaluateEligibility } from '../services/eligibilityEngine.ts';
 import type { EligibilityResult, UserProfile } from '../types/index.ts';
 import { SCHEME_CATEGORIES } from '../types/index.ts';
@@ -183,8 +183,8 @@ function handleEligibilityEvaluate(req: AuthenticatedRequest, res: import('expre
   });
 }
 
-router.post('/eligibility/evaluate', handleEligibilityEvaluate);
-router.post('/evaluate', handleEligibilityEvaluate);
+router.post('/eligibility/evaluate', requireAuth, handleEligibilityEvaluate);
+router.post('/evaluate', requireAuth, handleEligibilityEvaluate);
 
 router.get('/:id', async (req: AuthenticatedRequest, res) => {
   const db = getDb();
