@@ -61,14 +61,14 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-[#E6E1D6] bg-gradient-to-br from-[#0F1D2E] via-[#1B3A4B] to-[#5F7F6E] dark:border-[#1F2E42]">
               <img
-                src="/src/assets/images/hero_civic_architecture_1795031670004.jpg"
-                alt={t.home.heroImageAlt}
+                src="https://www.pmindia.gov.in/wp-content/uploads/2024/09/H20240910165956.jpg"
+                alt="Prime Minister chairing the Semiconductor Executives roundtable, September 2024"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover lg:h-full"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
                 <p className="font-display text-sm font-semibold">
-                  {t.brand.name} — {t.brand.tagline}
+                  {t.brand.name} — {t.brand.tagline}<span className="block text-xs">Photo: Prime Minister’s Office, 10 September 2024</span>
                 </p>
               </div>
             </div>
@@ -140,8 +140,8 @@ export function HomePage() {
                 cat: 'Education and Scholarships',
               },
               {
-                img: '/src/assets/images/category_agriculture_field_1795031671996.jpg',
-                alt: t.home.spotlight2Alt,
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Indian%20Farm%20land.jpg?width=960',
+                alt: "Wheat field in India — Rneumannn, CC BY-SA 4.0",
                 title: t.home.spotlight2Title,
                 desc: t.home.spotlight2Desc,
                 cat: 'Farmers and Agriculture',
@@ -174,6 +174,7 @@ export function HomePage() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[#465362] dark:text-[#A9B4C2]">
                     {card.desc}
                   </p>
+                  {card.cat === "Farmers and Agriculture" && <p className="mt-2 text-xs">Photo: Rneumannn / Wikimedia Commons, CC BY-SA 4.0</p>}
                 </div>
               </Link>
             ))}
