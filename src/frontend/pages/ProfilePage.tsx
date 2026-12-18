@@ -155,14 +155,17 @@ export function ProfilePage() {
               <input
                 id="prof-age"
                 type="number"
-                min={0}
+                min={1}
+              step={1}
                 max={120}
-                value={form.age ?? ''}
+                aria-invalid={form.age != null && (!Number.isInteger(form.age) || form.age < 1 || form.age > 120)}
+              value={form.age ?? ''}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, age: e.target.value === '' ? null : Number(e.target.value) }))
                 }
                 className="mt-1.5 w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-sm tabular-nums dark:border-[#1F2E42] dark:bg-[#0A121C]"
               />
+              {form.age != null && (!Number.isInteger(form.age) || form.age < 1 || form.age > 120) && <p role="alert" className="mt-1 text-xs text-red-600">Invalid age. Enter a whole number from 1 to 120.</p>}
             </div>
 
             <div>
