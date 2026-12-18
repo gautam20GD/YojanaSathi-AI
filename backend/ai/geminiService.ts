@@ -37,7 +37,23 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleGenAI['models']['generateContent']>[0]) {
-  const models = [...new Set(['gemini-3.5-flash-lite', request.model, 'gemini-3.8-flash'])];
+  const key = process.env.GEMINI_API_KEY?.trim();
+  let discovered: string[] = [];
+  if (key) {
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {headers:{'x-goog-api-key':key},signal:AbortSignal.timeout(5000)});
+      if (res.ok) {
+        const data = await res.json() as {models?: {name:string;supportedGenerationMethods?:string[]}[]};
+        discovered = (data.models || []).filter(m=>m.supportedGenerationMethods?.includes('generateContent') && /gemini.*flash/i.test(m.name) && !/image|audio|live|tts|preview|experimental/i.test(m.name)).map(m=>m.name.replace(/^models\//,'')).sort((a,b)=>Number(!a.includes('lite'))-Number(!b.includes('lite')));
+      } else if ([400,401,403,429].includes(res.status)) {
+        throw Object.assign(new Error('Gemini model discovery HTTP '+res.status),{status:res.status});
+      }
+    } catch(error) {
+      if ([400,401,403,429].includes(Number((error as {status?:number})?.status))) throw error;
+    }
+  }
+  // Prefer models actually exposed to this API key; never enable billing.
+  const models = [...new Set(discovered.length ? discovered : [request.model])].slice(0,3);
   let last: unknown;
   for (const model of models) {
     try {
