@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { createHash, timingSafeEqual } from 'node:crypto';
+function verifyBootstrapKey(a: string, b: string) { return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest()); }
 import { z } from 'zod';
 import { getDb, mutateDb, toPublicUser } from '../db/store.ts';
 import type { AuthenticatedRequest } from '../middleware/auth.ts';
@@ -47,6 +49,31 @@ function getAuthorizedAdminEmails(): string[] {
     .filter(Boolean);
 }
 
+// Admin provisioning requires a server-side, high-entropy bootstrap credential.
+router.post('/admin/bootstrap', async (req, res) => {
+  const { email, password, bootstrapKey } = req.body || {};
+  const expected = process.env.ADMIN_BOOTSTRAP_KEY;
+  if (!expected || expected.length < 32 || typeof bootstrapKey !== 'string' || !verifyBootstrapKey(bootstrapKey, expected)) {
+    return res.status(403).json({ error: 'Access denied.' });
+  }
+  if (typeof email !== 'string' || !getAuthorizedAdminEmails().includes(email.trim().toLowerCase()) || typeof password !== 'string' || password.length < 16 || password.length > 128) {
+    return res.status(400).json({ error: 'Invalid administrator configuration.' });
+  }
+  const normalized = email.trim().toLowerCase();
+  const credentials = hashPassword(password);
+  const promoted = await mutateDb(db => {
+    if (db.users.some(u => u.role === 'admin')) return false;
+    const user = db.users.find(u => u.email === normalized);
+    if (!user) return false;
+    user.passwordHash = credentials.hash;
+    user.passwordSalt = credentials.salt;
+    user.role = 'admin';
+    user.updatedAt = new Date().toISOString();
+    return true;
+  });
+  return promoted ? res.json({ ok: true }) : res.status(409).json({ error: 'Bootstrap unavailable. Register the configured account first.' });
+});
+
 router.post('/register', async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -66,7 +93,8 @@ router.post('/register', async (req, res) => {
 
   const { hash, salt } = hashPassword(parsed.data.password);
   const now = new Date().toISOString();
-  const isConfiguredAdmin = getAuthorizedAdminEmails().includes(emailNormalized);
+  // Public registration never grants administrator privileges.
+  const isConfiguredAdmin = false;
 
   const newUser: UserAccount = {
     id: generateId('usr'),
