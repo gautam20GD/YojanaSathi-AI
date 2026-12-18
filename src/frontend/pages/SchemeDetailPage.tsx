@@ -164,7 +164,7 @@ export function SchemeDetailPage() {
 
             <p className="mt-5 text-sm leading-relaxed text-[#465362] dark:text-[#A9B4C2]">
               {scheme.officialDescription}
-            </p>
+            </p><div role="note" className="my-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">Use the eligibility explanation, required documents and application steps below before opening the official portal. Start tracking to manage your preparation and application reference. Final eligibility, deadlines and approval are determined by the government department.</div>
 
             <div className="mt-6 grid gap-4 border-t border-[#E6E1D6] pt-5 sm:grid-cols-2 lg:grid-cols-4 dark:border-[#1F2E42]">
               <div>
