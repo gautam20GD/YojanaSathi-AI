@@ -46,6 +46,8 @@ jobs:
             console.log('AI',r.status,JSON.stringify({code:j.code,error:j.error,answer:j.assistantMessage?.content,citations:j.assistantMessage?.citations}));
             assert.equal(r.status,200);
             assert.ok(j.assistantMessage?.content?.length>20);
+            assert.ok(j.assistantMessage?.citations?.some(c=>c.schemeName.includes('PM-KISAN')), 'PM-KISAN answer must cite the matching registry record');
+            assert.equal(j.couldVerify,true);
           }finally{
             const d=await fetch(base+'/api/auth/account',{method:'DELETE',headers});console.log('test account cleanup',d.status);
           }
