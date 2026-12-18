@@ -39,3 +39,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Responsive accessibility and mobile browser ergonomics */
+@layer base {
+  img, video { max-width: 100%; height: auto; }
+  main { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; min-height: 44px; }
+    button, a[role="button"] { min-height: 44px; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+  }
+}
