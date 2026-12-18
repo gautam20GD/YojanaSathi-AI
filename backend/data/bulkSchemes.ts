@@ -1,5 +1,6 @@
-// Bulk catalog from Aryan-Pardeshi/gov-myscheme-dataset (Apache-2.0).
-// Source: myScheme via shrijayan/gov_myscheme. Imported records require review.
+// SmartDuke Technologies, Indian Government Schemes Dataset 2026, CC BY 4.0.
+// https://huggingface.co/datasets/smartduketech/indian-government-schemes-2025
+// Imported records require independent review.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { GovernmentScheme, SchemeCategory } from '../types/index.ts';
@@ -25,6 +26,6 @@ export function loadBulkSchemes(): GovernmentScheme[] {
     if(categories.length===1) categories.push('Social Welfare');
     const lines = (k:string) => get(k).split(/\n+/).map(s=>s.trim()).filter(Boolean);
     const url = 'https://www.myscheme.gov.in/schemes/'+slug;
-    return [{id:slug,name,shortCode:slug,officialDescription:get('Description'),department:get('State / UT / Ministry'),classification:central?'Central':'State',applicableState:state,categories,targetBeneficiaries:tags.split(',').map(s=>s.trim()).filter(Boolean),eligibilityRequirementsSummary:[...lines('Eligibility Criteria'),...lines('Exclusions / Ineligibility')],ageRestrictionsText:'Check official eligibility',incomeRestrictionsText:'Check official eligibility',educationRequirementsText:'Check official eligibility',categoryRestrictionsText:'Check official eligibility',benefits:lines('Benefits'),requiredDocuments:lines('Documents Required'),applicationProcedure:lines('Application Process'),preparationTasks:['Confirm current eligibility and documents on myScheme'],applicationDatesText:'Confirm current dates on official portal',applicationDeadlineIso:null,applicationAvailability:'Check Official Portal',officialApplicationUrl:url,officialSourceUrl:url,lastVerifiedDate:'Not independently verified',verificationStatus:'Needs Review',criteria:{allowedStates:[],allowedResidences:[],specificConditionsNote:'Imported directory entry; eligibility requires manual verification.'},faqs:[]}];
+    return [{id:slug,name,shortCode:slug,officialDescription:get('Description'),department:get('State / UT / Ministry'),classification:central?'Central':'State',applicableState:state,categories,targetBeneficiaries:tags.split(',').map(s=>s.trim()).filter(Boolean),eligibilityRequirementsSummary:[...lines('Eligibility Criteria'),...lines('Exclusions / Ineligibility')],ageRestrictionsText:'Check official eligibility',incomeRestrictionsText:'Check official eligibility',educationRequirementsText:'Check official eligibility',categoryRestrictionsText:'Check official eligibility',benefits:lines('Benefits'),requiredDocuments:lines('Documents Required'),applicationProcedure:lines('Application Process'),preparationTasks:['Confirm current eligibility and documents on myScheme'],applicationDatesText:'Confirm current dates on official portal',applicationDeadlineIso:null,applicationAvailability:'Check Official Portal',officialApplicationUrl:url,officialSourceUrl:url,lastVerifiedDate:'Not independently verified',verificationStatus:'Needs Review',criteria:{allowedStates:central?[]:[state],allowedResidences:[],specificConditionsNote:'Imported directory entry; eligibility requires manual verification.'},faqs:[]}];
   });
 }
