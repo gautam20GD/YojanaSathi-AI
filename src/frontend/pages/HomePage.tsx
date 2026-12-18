@@ -61,12 +61,12 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <div className="relative min-h-[320px] lg:h-full overflow-hidden rounded-2xl border border-[#E6E1D6] bg-gradient-to-br from-[#0F1D2E] via-[#1B3A4B] to-[#5F7F6E] dark:border-[#1F2E42]">
               <img
-                src="https://commons.wikimedia.org/wiki/Special:FilePath/Official%20Photograph%20of%20Prime%20Minister%20Narendra%20Modi%2001.jpg"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/SCHOOL%20STUDENTS.jpg?width=960"
                 onError={e => { e.currentTarget.style.display = "none"; }}
-                alt="Official portrait of Prime Minister Narendra Modi"
+                alt="Students learning together in India"
                 referrerPolicy="no-referrer"
                 fetchPriority="high"
-                className="relative z-10 block w-full h-[340px] object-contain object-top bg-white lg:h-[440px]"
+                className="relative z-10 block w-full h-[340px] object-cover object-center bg-white lg:h-[440px]"
               />
               <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-white"><div><ShieldCheck className="mx-auto mb-4 h-16 w-16"/><p className="text-2xl font-bold">YojanaSathi AI</p><p className="mt-2">Discover • Understand • Apply • Track</p></div></div>
               <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
@@ -79,7 +79,22 @@ export function HomePage() {
         </div>
       </section>
 
-      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://commons.wikimedia.org/wiki/File:Official_Photograph_of_Prime_Minister_Narendra_Modi_01.jpg" className="hover:underline">Photo: Prime Minister’s Office (GODL-India; cropped to fit)</a></p>
+      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://commons.wikimedia.org/wiki/File:SCHOOL_STUDENTS.jpg" className="hover:underline">Illustrative education photo — Wikimedia Commons (source and license)</a></p>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <h2 className="font-display text-2xl font-bold">Private scholarships and opportunities</h2>
+        <p className="mt-2 text-sm">Independent discovery directory. Check current eligibility, deadlines and application instructions directly with each provider.</p>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {name:'Reliance Foundation Scholarships',url:'https://scholarships.reliancefoundation.org/'},
+            {name:'Tata Trusts education grants',url:'https://www.tatatrusts.org/'},
+            {name:'HDFC Bank Parivartan ECSS',url:'https://www.hdfcbank.com/'},
+            {name:'Infosys Foundation',url:'https://www.infosys.com/infosys-foundation.html'},
+            {name:'Foundation for Excellence',url:'https://ffe.org/'},
+            {name:'Sitaram Jindal Foundation',url:'https://www.sitaramjindalfoundation.org/'}
+          ].map(item=><a key={item.name} href={item.url} target="_blank" rel="noopener noreferrer" className="min-w-0 rounded-2xl border border-slate-300 p-5 hover:underline"><span className="text-xs font-semibold">Private provider · Check official site</span><h3 className="mt-2 font-semibold">{item.name}</h3><span className="mt-3 block text-sm">Visit provider ↗</span></a>)}
+        </div>
+        <p className="mt-4 text-xs">YojanaSathi AI is an independent platform, not a government or scholarship provider. Listings do not imply endorsement or guaranteed funding.</p>
+      </section>
       {/* How YojanaSathi AI Works */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
