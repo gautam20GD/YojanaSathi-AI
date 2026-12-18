@@ -17,7 +17,7 @@ type LoginFormValues = {
   password: string;
 };
 
-export function LoginPage() {
+export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
   const { login } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -44,7 +44,7 @@ export function LoginPage() {
     setApiError(null);
     try {
       await login(values.email, values.password);
-      navigate('/dashboard', { replace: true });
+      navigate(admin ? '/admin' : '/dashboard', { replace: true });
     } catch (err) {
       setApiError(err instanceof Error ? err.message : t.common.errorGeneric);
     }
@@ -55,10 +55,10 @@ export function LoginPage() {
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
         <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 sm:p-8 dark:border-[#1F2E42] dark:bg-[#111C2B]">
           <h1 className="font-display text-2xl font-bold text-[#0F1D2E] dark:text-[#F4F1EA]">
-            {t.auth.loginTitle}
+            {admin ? 'Administrator sign in' : t.auth.loginTitle}
           </h1>
           <p className="mt-1.5 text-sm text-[#465362] dark:text-[#A9B4C2]">
-            {t.auth.loginSubtitle}
+            {admin ? 'Restricted access for authorized administrators only.' : t.auth.loginSubtitle}
           </p>
 
           {apiError && (
@@ -120,6 +120,7 @@ export function LoginPage() {
           </div>
 
           <p className="mt-6 text-center text-sm text-[#465362] dark:text-[#A9B4C2]">
+            <Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
             {t.auth.noAccount}{' '}
             <Link to="/register" className="font-semibold text-[#1F6F78] hover:underline dark:text-[#CBB07A]">
               {t.nav.register}
