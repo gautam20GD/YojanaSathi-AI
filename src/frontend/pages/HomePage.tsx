@@ -133,8 +133,9 @@ export function HomePage() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {[
               {
-                img: '/src/assets/images/category_education_study_1795031671461.jpg',
-                alt: t.home.spotlight1Alt,
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/SCHOOL%20STUDENTS.jpg?width=960',
+                alt: 'Government school students in South India, 2015',
+                credit: 'Sahajmindsindia / Wikimedia Commons, CC BY 4.0',
                 title: t.home.spotlight1Title,
                 desc: t.home.spotlight1Desc,
                 cat: 'Education and Scholarships',
@@ -142,13 +143,15 @@ export function HomePage() {
               {
                 img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Indian%20Farm%20land.jpg?width=960',
                 alt: "Wheat field in India — Rneumannn, CC BY-SA 4.0",
+                credit: "Rneumannn / Wikimedia Commons, CC BY-SA 4.0",
                 title: t.home.spotlight2Title,
                 desc: t.home.spotlight2Desc,
                 cat: 'Farmers and Agriculture',
               },
               {
-                img: '/src/assets/images/category_enterprise_craft_1795031672860.jpg',
-                alt: t.home.spotlight3Alt,
+                img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Self%20Help%20Group.jpg?width=960',
+                alt: 'Self-help group demonstration at a rural livelihood seminar, Maharashtra, 2016',
+                credit: 'Ganesh Dhamodkar / Wikimedia Commons, CC BY 4.0',
                 title: t.home.spotlight3Title,
                 desc: t.home.spotlight3Desc,
                 cat: 'Women Empowerment',
@@ -162,6 +165,9 @@ export function HomePage() {
                 <div className="aspect-[4/3] overflow-hidden bg-[#E6E1D6] dark:bg-[#162334]">
                   <img
                     src={card.img}
+                    loading="lazy"
+                    decoding="async"
+                    onError={e => { e.currentTarget.style.visibility = "hidden"; }}
                     alt={card.alt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
@@ -174,12 +180,13 @@ export function HomePage() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[#465362] dark:text-[#A9B4C2]">
                     {card.desc}
                   </p>
-                  {card.cat === "Farmers and Agriculture" && <p className="mt-2 text-xs">Photo: Rneumannn / Wikimedia Commons, CC BY-SA 4.0</p>}
+                  <p className="mt-2 text-xs">Illustrative photo: {card.credit} (cropped to fit)</p>
                 </div>
               </Link>
             ))}
           </div>
 
+          <p className="mt-4 text-xs text-slate-500">Photo sources: <a className="underline" href="https://commons.wikimedia.org/wiki/File:SCHOOL_STUDENTS.jpg">Education</a> · <a className="underline" href="https://commons.wikimedia.org/wiki/File:Indian_Farm_land.jpg">Agriculture</a> · <a className="underline" href="https://commons.wikimedia.org/wiki/File:Self_Help_Group.jpg">Self-help group</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Photos illustrate categories, not individual eligibility or endorsement.</p>
           {/* All 14 Categories Directory Links */}
           <div className="mt-10 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {SCHEME_CATEGORIES.map((category) => (
