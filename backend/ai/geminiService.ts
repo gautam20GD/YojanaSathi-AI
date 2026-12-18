@@ -95,7 +95,7 @@ export async function generateAssistantReply(params: {
   const ai = getGeminiClient();
   const targetLang = LANGUAGE_LABELS[params.language] || 'English';
 
-  const activeSchemes = params.schemes.filter((s) => s.verificationStatus !== 'Archived');
+  const activeSchemes = params.schemes.filter((s) => s.verificationStatus !== 'Archived' && s.verificationStatus !== 'Draft');
   const schemeContext = activeSchemes
     .map((s) => {
       const elig = params.eligibilityResults?.find((e) => e.schemeId === s.id);
@@ -151,7 +151,7 @@ CITIZEN QUESTION:
 ${params.userMessage}`;
 
   const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
+    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
     contents: prompt,
     config: {
       systemInstruction,
@@ -184,7 +184,7 @@ ${params.userMessage}`;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    parsed = { answer: rawText, citedSchemeIds: [], couldVerify: true };
+    parsed = { answer: rawText, citedSchemeIds: [], couldVerify: false };
   }
 
   const citedIds = Array.isArray(parsed.citedSchemeIds) ? parsed.citedSchemeIds : [];
@@ -244,7 +244,7 @@ ${params.rawText ? `\nPASTE / EXTRACTED TEXT:\n${params.rawText}` : '\nExamine t
   parts.push({ text: textPrompt });
 
   const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
+    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
     contents: { parts },
     config: {
       systemInstruction,
