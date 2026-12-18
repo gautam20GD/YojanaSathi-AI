@@ -107,7 +107,7 @@ export function getDb(): DatabaseSchema {
 
 export async function mutateDb<T>(mutator: (db: DatabaseSchema) => T | Promise<T>): Promise<T> {
   let result!: T;
-  writeChain = writeChain.then(async () => {
+  writeChain = writeChain.catch(() => {}).then(async () => {
     result = await mutator(dbCache);
     try {
       const tmpPath = `${DB_PATH}.tmp`;
