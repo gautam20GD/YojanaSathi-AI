@@ -300,7 +300,7 @@ export function SchemesPage() {
       {provider!=='Government' && <section className="space-y-3">
         <h3 className="text-lg font-bold">Private scholarships</h3>
         <p className="text-xs">Provider sources reviewed 19 Dec 2026. No automatic eligibility or award guarantee. Government filters do not establish private eligibility.</p>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map((item,index)=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><img src={`https://images.unsplash.com/${['photo-1523050854058-8df90110c9f1','photo-1509062522246-3755977927d7','photo-1581092921461-eab62e97a780'][index % 3]}?auto=format&fit=crop&w=800&q=80`} onError={e=>{const img=e.currentTarget;if(img.dataset.failed){img.style.display='none';return;}img.dataset.failed='1';img.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80';}} alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 aspect-[16/9] w-full rounded-xl object-cover"/><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map((item)=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><img src={`https://images.unsplash.com/${(/reliance/i.test(item.name) ? 'photo-1523050854058-8df90110c9f1' : /jindal/i.test(item.name) ? 'photo-1509062522246-3755977927d7' : 'photo-1581092921461-eab62e97a780')}?auto=format&fit=crop&w=800&q=80`} onError={e=>{const img=e.currentTarget;if(img.dataset.failed){img.style.display='none';return;}img.dataset.failed='1';img.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=800&q=80';}} alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 aspect-[16/9] w-full rounded-xl object-cover"/><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
         {!privateMatches.length && <p className="text-sm">No private matches for these filters.</p>}
       </section>}
       {provider!=='Private' && <>
@@ -349,7 +349,7 @@ export function SchemesPage() {
                 [/housing|house construction/, 'photo-1564013799919-ab600027ffc6'],
                 [/employment|training|skill|enterprise|business/, 'photo-1521737711867-e3b97375f902'],
               ];
-              const photo = themes.find(([pattern])=>pattern.test(subject))?.[1];
+              const photo = themes.find(([pattern])=>pattern.test(rawScheme.name.toLowerCase()))?.[1] || themes.find(([pattern])=>pattern.test(subject))?.[1];
               return (
                 <article
                   key={scheme.id}
