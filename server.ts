@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { withDatabase, databaseMode } from './backend/db/store.ts';
 import { attachAuth } from './backend/middleware/auth.ts';
 import adminRoutes from './backend/routes/adminRoutes.ts';
 import aiRoutes from './backend/routes/aiRoutes.ts';
@@ -17,12 +18,16 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use('/api', (_req, res, next) => {
+    withDatabase(next).catch(() => res.status(503).json({error:'Shared database temporarily unavailable. Please retry.'}));
+  });
   app.use(attachAuth);
 
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
       service: 'YojanaSathi AI',
+      database: databaseMode(),
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY'),
       timestamp: new Date().toISOString(),
     });
