@@ -40,7 +40,7 @@ function setSessionCookie(res: import('express').Response, token: string) {
 }
 
 function getAuthorizedAdminEmails(): string[] {
-  const raw = process.env.ADMIN_EMAIL || 'admin@yojanasathi.in';
+  const raw = process.env.ADMIN_EMAIL || '';
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
