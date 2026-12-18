@@ -9,6 +9,9 @@ function getSessionSecret(): string {
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32) {
     return process.env.SESSION_SECRET;
   }
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+    throw new Error('SESSION_SECRET must be configured with at least 32 characters in production');
+  }
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     if (fs.existsSync(SECRET_FILE)) {
