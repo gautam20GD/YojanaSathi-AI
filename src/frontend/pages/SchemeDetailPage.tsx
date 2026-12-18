@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, BookmarkCheck, CheckCircle2, ExternalLink, FileCheck2, HelpCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookmarkCheck, CheckCircle2, FileCheck2, HelpCircle, XCircle } from 'lucide-react';
 import type { EligibilityResult, GovernmentScheme } from '../../../backend/types/index.ts';
 import {
   EligibilityStatusText,
@@ -63,6 +63,10 @@ export function SchemeDetailPage() {
     'Official eligibility rules require manual verification.':'आधिकारिक पात्रता नियमों की पुष्टि आवश्यक है।'
   } as Record<string,string>)[value] || value : value;
   const guide = hi ? ['आधिकारिक स्रोत पर पात्रता और आवेदन की वर्तमान स्थिति जाँचें।','योजना में बताए गए आवश्यक दस्तावेज तैयार करें।','आधिकारिक निर्देशों के अनुसार ऑनलाइन या संबंधित कार्यालय में आवेदन करें।','यदि आवेदन संख्या या रसीद मिले तो सुरक्षित रखें।','आधिकारिक पोर्टल या कार्यालय से स्थिति जाँचें।'] : ['Check eligibility and current application availability at the official source.','Prepare the documents specified by the scheme.','Follow official instructions for online or office-based submission.','Keep any application reference or receipt issued.','Check progress with the official provider.'];
+
+  const isNsp = scheme?.id === 'nsp-post-matric';
+  const applyUrl = isNsp ? 'https://scholarships.gov.in/ApplicationForm/' : scheme?.officialApplicationUrl;
+  const steps = isNsp ? (hi ? ['NSP पर OTR पंजीकरण और पहचान सत्यापन पूरा करें।','छात्र लॉगिन में प्रवेश करके व्यक्तिगत और शैक्षणिक जानकारी भरें।','Apply Fresh में श्रेणी चुनें और आवेदन संख्या बनाएँ।','My Applications में फॉर्म खोलें, पात्र योजना चुनें और आवश्यक दस्तावेज अपलोड करें।','विवरण जाँचकर अंतिम आवेदन जमा करें और संख्या सुरक्षित रखें।'] : ['Complete OTR registration and identity verification on NSP.','Sign in as a student and enter personal and academic details.','Choose a category in Apply Fresh and generate an application ID.','Open the form in My Applications, select an eligible scheme and upload required documents.','Review and submit the application, then retain its reference.']) : (scheme?.applicationProcedure.filter(s=>s.trim()).length ? scheme.applicationProcedure : guide);
 
   const handleToggleSave = async () => {
     if (!user || !scheme) {
@@ -194,35 +198,19 @@ export function SchemeDetailPage() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-[#E6E1D6] pt-5 dark:border-[#1F2E42]">
-              <a
-                href={scheme.officialApplicationUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1F6F78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#17575F] dark:bg-[#3898A3] dark:text-[#0A121C]"
-              >
-                <span>{t.schemes.officialPortal}</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={scheme.officialSourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#465362] underline hover:text-[#0F1D2E] dark:text-[#A9B4C2]"
-              >
-                <span>{t.schemes.officialSource}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
+              <a href="#application-guide" className="rounded-xl bg-[#1F6F78] px-5 py-3 text-sm font-semibold text-white">{hi?'आवेदन की तैयारी करें':'Start application preparation'}</a>
               <span className="text-xs text-[#64748B] dark:text-[#8E9BAE]">
                 {t.schemes.directPortalNote}
               </span>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#E6E1D6] bg-white p-6 dark:border-[#1F2E42] dark:bg-[#111C2B]">
+          <section id="application-guide" className="scroll-mt-24 rounded-2xl border border-[#E6E1D6] bg-white p-6 dark:border-[#1F2E42] dark:bg-[#111C2B]">
             <h3 className="text-lg font-bold">{hi ? 'आवेदन कैसे करें?' : 'How to apply'}</h3>
             <p className="mt-2 text-sm opacity-80">{hi ? 'सामान्य मार्गदर्शन — योजना के वास्तविक नियम नीचे दिए आधिकारिक स्रोत से जाँचें।' : 'General guidance — confirm scheme-specific requirements with the official source.'}</p>
-            <ol className="mt-4 space-y-3">{guide.map((step,i)=><li key={step} className="flex gap-3 text-sm"><span className="font-bold text-teal-600">{i+1}.</span>{step}</li>)}</ol>
-            <div className="mt-5 flex flex-wrap gap-3"><a href={scheme.officialApplicationUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#1F6F78] px-4 py-3 text-sm font-semibold text-white">{hi?'आधिकारिक आवेदन निर्देश खोलें':'Open official application instructions'}</a><Link to="/eligibility" className="rounded-xl border px-4 py-3 text-sm">{hi?'पात्रता जाँचें':'Check eligibility'}</Link><Link to="/assistant" className="rounded-xl border px-4 py-3 text-sm">{hi?'AI से सहायता लें':'Ask AI for help'}</Link></div>
+            <ol className="mt-4 space-y-3">{steps.map((step,i)=><li key={step} className="flex gap-3 text-sm"><span className="font-bold text-teal-600">{i+1}.</span>{step}</li>)}</ol>
+            <div className="mt-5 flex flex-wrap gap-3"><a href={applyUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#1F6F78] px-4 py-3 text-sm font-semibold text-white">{hi?'आधिकारिक पोर्टल पर आवेदन करें':'Continue to official application'}</a><Link to="/eligibility" className="rounded-xl border px-4 py-3 text-sm">{hi?'पात्रता जाँचें':'Check eligibility'}</Link><Link to="/assistant" className="rounded-xl border px-4 py-3 text-sm">{hi?'AI से सहायता लें':'Ask AI for help'}</Link></div>
+            <details className="mt-4 text-xs"><summary className="cursor-pointer">{hi?"स्रोत और सत्यापन":"Source and verification"}</summary><a className="underline" href={scheme.officialSourceUrl} target="_blank" rel="noopener noreferrer">{t.schemes.officialSource}</a>{isNsp && <a className="ml-3 underline" href="https://scholarships.gov.in/otrapplication/" target="_blank" rel="noopener noreferrer">NSP OTR</a>}</details>
             <p className="mt-4 text-xs opacity-80">{hi?'यह वेबसाइट सरकारी आवेदन जमा नहीं करती। ट्रैकर में दर्ज स्थिति स्वयं द्वारा अपडेट की जाती है।':'This website does not submit government applications. Tracker status is self-reported.'}</p>
           </section>
           {hi && /[A-Za-z]{4,}/.test(scheme.officialDescription) && <p role="note" className="rounded-xl border p-3 text-sm">इस योजना का मूल विवरण अंग्रेज़ी में उपलब्ध है। पूर्ण हिंदी अनुवाद अभी उपलब्ध नहीं है। आधिकारिक जानकारी को प्राथमिकता दें।</p>}
