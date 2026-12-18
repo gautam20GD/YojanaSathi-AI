@@ -50,3 +50,18 @@
     table { display: block; max-width: 100%; overflow-x: auto; }
   }
 }
+
+/* iOS WebKit: stable scrolling, readable forms and safe-area spacing. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-width: 0; }
+#root { min-height: 100vh; min-height: 100dvh; }
+@media (max-width: 767px) {
+  html { scroll-behavior: auto; scroll-padding-top: 80px; }
+  header { padding-top: env(safe-area-inset-top, 0px); }
+  footer { padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px)); }
+  header nav { max-height: 65vh; max-height: 65dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  input, select, textarea { color: inherit; }
+}
+@supports (-webkit-touch-callout: none) {
+  header { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
