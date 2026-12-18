@@ -300,11 +300,11 @@ export function SchemesPage() {
       {provider!=='Government' && <section className="space-y-3">
         <h3 className="text-lg font-bold">Private scholarships</h3>
         <p className="text-xs">Provider sources reviewed 19 Dec 2026. No automatic eligibility or award guarantee. Government filters do not establish private eligibility.</p>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map(item=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map(item=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=640&q=75" alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 h-40 w-full rounded-xl object-cover"/><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
         {!privateMatches.length && <p className="text-sm">No private matches for these filters.</p>}
       </section>}
       {provider!=='Private' && <>
-      <h3 className="text-lg font-bold">Government schemes</h3>
+      <h3 className="text-lg font-bold">Government schemes</h3><p className="text-xs opacity-70">Illustrative category photographs from Unsplash; not official scheme photographs.</p>
       {error && <ErrorBanner message={error} onRetry={loadSchemes} />}
 
       {loading ? (
@@ -338,15 +338,17 @@ export function SchemesPage() {
                 {cat:'Women Empowerment', icon:Users, color:'from-violet-800 to-fuchsia-500'},
               ].find(v=>scheme.categories.includes(v.cat as GovernmentScheme['categories'][number])) || {cat:scheme.categories[0],icon:Landmark,color:'from-slate-800 to-teal-600'};
               const VisualIcon=visual.icon;
+              const photos: Record<string,string> = {"Education and Scholarships":"photo-1503676260728-1c00da094a0b","Farmers and Agriculture":"photo-1500382017468-9049fed747ef","Entrepreneurship and Business":"photo-1497366754035-f200968a6e72","Healthcare and Insurance":"photo-1519494026892-80bbd2d6fd0d","Housing":"photo-1564013799919-ab600027ffc6","Women Empowerment":"photo-1529156069898-49953e39b3ac"};
+              const photo=photos[visual.cat] || 'photo-1486406146926-c627a92ad1ab';
               return (
                 <article
                   key={scheme.id}
                   className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 transition-colors hover:border-[#CFC7B6] dark:border-[#1F2E42] dark:bg-[#111C2B] dark:hover:border-[#324661]"
                 >
                   <div>
-                    <div className={`relative mb-4 flex h-28 items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br ${visual.color} px-4 text-white`}>
-                      <span className="max-w-[70%] text-sm font-semibold">{translateCategory(visual.cat as GovernmentScheme['categories'][number],language)}</span>
-                      <VisualIcon className="h-14 w-14 opacity-80" aria-hidden="true"/>
+                    <div className={`relative mb-4 flex h-40 items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br ${visual.color} px-4 text-white`}>
+                      <img src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=640&q=75`} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display='none'}} className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-0 bg-black/45"/><span className="relative z-10 max-w-[70%] text-sm font-semibold">{translateCategory(visual.cat as GovernmentScheme['categories'][number],language)}</span>
+                      <VisualIcon className="relative z-10 h-9 w-9 opacity-80" aria-hidden="true"/>
                     </div>
                     <div className="flex items-start justify-between gap-3">
                       <Link
