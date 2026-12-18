@@ -175,37 +175,11 @@ router.get('/me', requireAuth, (req: AuthenticatedRequest, res) => {
   return res.json({ user: toPublicUser(req.authUser!) });
 });
 
-router.post('/forgot-password', async (req, res) => {
-  const emailSchema = z.object({ email: z.string().trim().email('Please provide a valid email address.') });
-  const parsed = emailSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid email.' });
-  }
-
-  const emailNormalized = parsed.data.email.toLowerCase();
-  const user = getDb().users.find((u) => u.email.toLowerCase() === emailNormalized);
-  if (!user) {
-    // Generic response to avoid account enumeration
-    return res.json({
-      ok: true,
-      message:
-        'If an account exists for that email, reset instructions are generated. Note: Automated SMTP email delivery is not configured in this environment.',
-    });
-  }
-
-  const resetToken = generateId('rst');
-  const expiresAt = Date.now() + 15 * 60 * 1000;
-
-  await mutateDb((db) => {
-    db.passwordResetTokens = db.passwordResetTokens.filter((t) => t.userId !== user.id && t.expiresAt > Date.now());
-    db.passwordResetTokens.push({ token: resetToken, userId: user.id, expiresAt });
-  });
-
-  return res.json({
-    ok: true,
-    message:
-      'Password reset code generated. Automated SMTP email delivery is not connected in this deployment; use the temporary reset code below within 15 minutes.',
-    localVerificationCode: resetToken,
+// Recovery requires a verified out-of-band delivery provider.
+router.post('/forgot-password', (_req, res) => {
+  return res.status(503).json({
+    error: 'Password recovery is temporarily unavailable. Contact support.',
+    code: 'RECOVERY_NOT_CONFIGURED',
   });
 });
 
