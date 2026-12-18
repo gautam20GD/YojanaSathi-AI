@@ -217,6 +217,7 @@ function AppRoutes() {
         }
       />
 
+      <Route path="/admin/login" element={<LoginPage admin />} />
       {/* Admin Console */}
       <Route
         path="/admin"
