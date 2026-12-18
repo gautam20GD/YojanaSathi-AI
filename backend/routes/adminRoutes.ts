@@ -105,9 +105,13 @@ router.get('/admin/overview', requireAuth, requireAdmin, (_req, res) => {
 router.get('/admin/users', requireAuth, requireAdmin, (req, res) => {
   const page = Math.max(1, Math.min(100000, Number(req.query.page) || 1));
   const users = [...getDb().users].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  return res.json({total:users.length,items:users.slice((page-1)*25,page*25).map(u=>({id:u.id,role:u.role,createdAt:u.createdAt}))});
+  return res.json({total:users.length,items:users.slice((page-1)*25,page*25).map(u=>({id:u.id,email:u.email,role:u.role,createdAt:u.createdAt}))});
 });
 
+router.get('/admin/activity-summary', requireAuth, requireAdmin, (_req,res)=>{
+  const db=getDb();
+  res.json({applications:db.applications.length,saved:db.savedSchemes.length,registrations:db.users.reduce<Record<string,number>>((a,u)=>{const day=u.createdAt.slice(0,10);a[day]=(a[day]||0)+1;return a;},{})});
+});
 router.get('/admin/schemes', requireAuth, requireAdmin, (_req, res) => {
   const db = getDb();
   return res.json({ items: db.schemes });
