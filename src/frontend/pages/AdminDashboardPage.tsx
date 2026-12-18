@@ -30,11 +30,13 @@ const VERIFICATION_STATUS_OPTIONS: VerificationStatus[] = [
 
 export function AdminDashboardPage() {
   const { language, t, localizeScheme } = useLanguage();
-  const [tab, setTab] = useState<'schemes' | 'feedback' | 'audit' | 'users'>('schemes');
-  const [users,setUsers]=useState<{id:string;role:string;createdAt:string}[]>([]);
+  const [tab, setTab] = useState<'schemes' | 'feedback' | 'audit' | 'users' | 'activity'>('schemes');
+  const [activity,setActivity]=useState<{applications:number;saved:number;registrations:Record<string,number>}|null>(null);
+  useEffect(()=>{if(tab==='activity')apiRequest<{applications:number;saved:number;registrations:Record<string,number>}>('/api/admin/activity-summary').then(setActivity).catch(e=>setError(String(e)));},[tab]);
+  const [users,setUsers]=useState<{id:string;email:string;role:string;createdAt:string}[]>([]);
   const [userPage,setUserPage]=useState(1);
   const [userTotal,setUserTotal]=useState(0);
-  useEffect(()=>{if(tab!=='users')return;apiRequest<{total:number;items:{id:string;role:string;createdAt:string}[]}>(`/api/admin/users?page=${userPage}`).then(r=>{setUsers(r.items);setUserTotal(r.total)}).catch(e=>setError(String(e)));},[tab,userPage]);
+  useEffect(()=>{if(tab!=='users')return;apiRequest<{total:number;items:{id:string;email:string;role:string;createdAt:string}[]}>(`/api/admin/users?page=${userPage}`).then(r=>{setUsers(r.items);setUserTotal(r.total)}).catch(e=>setError(String(e)));},[tab,userPage]);
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('All');
   const [page,setPage]=useState(1);
@@ -149,7 +151,7 @@ export function AdminDashboardPage() {
     loadAdminData();
   };
 
-  const filtered=schemes.filter(s=>(filter==='All'||s.verificationStatus===filter)&&[s.name,s.shortCode,s.applicableState].join(' ').toLowerCase().includes(query.toLowerCase()));
+  const filtered=schemes.filter(s=>(filter==='All'||(filter==='Pending'&&!['Verified','Archived'].includes(s.verificationStatus))||s.verificationStatus===filter)&&[s.name,s.shortCode,s.applicableState].join(' ').toLowerCase().includes(query.toLowerCase()));
   const pages=Math.max(1,Math.ceil(filtered.length/20));
   const visible=filtered.slice((Math.min(page,pages)-1)*20,Math.min(page,pages)*20);
   return (
@@ -170,9 +172,9 @@ export function AdminDashboardPage() {
           </button>
         </div>
 
-        <p className="text-xs font-semibold tracking-wide text-[#1F6F78] dark:text-[#CBB07A]">ADMIN CONSOLE V2 · LIVE DATABASE METRICS</p>
+        <p className="text-xs font-semibold tracking-wide text-[#1F6F78] dark:text-[#CBB07A]">ADMIN CONSOLE V3 · INTERACTIVE ANALYTICS</p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Object.entries({'Total schemes':schemes.length,'Marked verified':schemes.filter(s=>s.verificationStatus==='Verified').length,'Needs verification':schemes.filter(s=>!['Verified','Archived'].includes(s.verificationStatus)).length,'Registered users':overview?.totalUsersCount,'Tracked applications':overview?.totalApplications,'Saved schemes':overview?.totalSavedSchemes,'Database':overview?.database,'Audit entries (recent)':auditLogs.length}).map(([label,value])=><div key={label} className="min-w-0 rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><p className="text-xs opacity-75">{label}</p><p className="mt-2 break-words text-xl font-bold">{value??'—'}</p></div>)}
+          {Object.entries({'Total schemes':schemes.length,'Marked verified':schemes.filter(s=>s.verificationStatus==='Verified').length,'Needs verification':schemes.filter(s=>!['Verified','Archived'].includes(s.verificationStatus)).length,'Registered users':overview?.totalUsersCount,'Tracked applications':overview?.totalApplications,'Saved schemes':overview?.totalSavedSchemes,'Database':overview?.database,'Audit entries (recent)':auditLogs.length}).map(([label,value])=><button type="button" key={label} onClick={()=>{setPage(1);setQuery('');setFilter(label==='Marked verified'?'Verified':label==='Needs verification'?'Pending':'All');setTab(label==='Registered users'?'users':label==='Audit entries (recent)'?'audit':['Tracked applications','Saved schemes','Database'].includes(label)?'activity':'schemes')}} className="min-w-0 rounded-2xl border border-slate-300 p-4 text-left hover:border-[#CBB07A] dark:border-slate-700"><p className="text-xs opacity-75">{label}</p><p className="mt-2 break-words text-xl font-bold">{value??'—'}</p><p className="mt-1 text-xs opacity-70">View details →</p></button>)}
         </div>
         {error && <ErrorBanner message={error} onRetry={loadAdminData} />}
 
@@ -278,6 +280,7 @@ export function AdminDashboardPage() {
               ['feedback', `${t.admin.tabFeedback} (${feedback.length})`],
               ['audit', `${t.admin.tabAudit} (${auditLogs.length})`],
               ['users', 'Users'],
+              ['activity','Analytics'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -297,9 +300,9 @@ export function AdminDashboardPage() {
           <LoadingSkeleton rows={4} />
         ) : tab === 'schemes' ? (
           <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap gap-2"><input aria-label="Search schemes" placeholder="Search scheme or state" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} className="min-w-0 flex-1 rounded-xl border p-3 dark:bg-[#0A121C]"/><select aria-label="Verification filter" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}} className="rounded-xl border p-3 dark:bg-[#0A121C]">{['All',...VERIFICATION_STATUS_OPTIONS].map(s=><option key={s}>{s}</option>)}</select></div>
-          <div className="grid gap-3 md:hidden">{visible.map(s=><article key={s.id} className="rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><h3 className="font-semibold break-words">{s.name}</h3><p className="mt-2 text-sm opacity-75">{s.applicableState} · {s.lastVerifiedDate}</p><a href={/^https:\/\//i.test(s.officialSourceUrl)?s.officialSourceUrl:undefined} target="_blank" rel="noopener noreferrer" className="mt-2 block underline text-sm">Official source</a><div className="mt-3 flex flex-wrap gap-3"><select aria-label="Verification status" value={s.verificationStatus} onChange={e=>updateSchemeVerification(s.id,e.target.value as VerificationStatus).catch(err=>setError(String(err)))} className="max-w-full rounded-lg border p-2 dark:bg-[#0A121C]">{VERIFICATION_STATUS_OPTIONS.map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>archiveScheme(s.id).catch(err=>setError(String(err)))} className="rounded-lg border p-2">Archive</button></div></article>)}</div>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#1F2E42] dark:bg-[#111C2B]">
+          <div className="flex flex-wrap gap-2"><input aria-label="Search schemes" placeholder="Search scheme or state" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} className="min-w-0 flex-1 rounded-xl border p-3 dark:bg-[#0A121C]"/><select aria-label="Verification filter" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}} className="rounded-xl border p-3 dark:bg-[#0A121C]">{['All','Pending',...VERIFICATION_STATUS_OPTIONS].map(s=><option key={s}>{s}</option>)}</select></div>
+          <div className="grid gap-3 xl:hidden">{visible.map(s=><article key={s.id} className="rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><h3 className="font-semibold break-words">{s.name}</h3><p className="mt-2 text-sm opacity-75">{s.applicableState} · {s.lastVerifiedDate}</p><a href={/^https:\/\//i.test(s.officialSourceUrl)?s.officialSourceUrl:undefined} target="_blank" rel="noopener noreferrer" className="mt-2 block underline text-sm">Official source</a><div className="mt-3 flex flex-wrap gap-3"><select aria-label="Verification status" value={s.verificationStatus} onChange={e=>updateSchemeVerification(s.id,e.target.value as VerificationStatus).catch(err=>setError(String(err)))} className="max-w-full rounded-lg border p-2 dark:bg-[#0A121C]">{VERIFICATION_STATUS_OPTIONS.map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>archiveScheme(s.id).catch(err=>setError(String(err)))} className="rounded-lg border p-2">Archive</button></div></article>)}</div>
+          <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#1F2E42] dark:bg-[#111C2B]">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-[#E6E1D6] bg-[#FAF8F4] dark:border-[#1F2E42] dark:bg-[#0E1826]">
                 <tr>
@@ -350,8 +353,10 @@ export function AdminDashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><span>{filtered.length} matches · Page {Math.min(page,pages)} / {pages}</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div>
           </div>
+        ) : tab === 'activity' ? (
+          <div className="space-y-4 rounded-2xl border p-4 dark:border-slate-700"><h3 className="font-bold">Live activity analytics</h3><p>Database: {overview?.database}</p><p>Tracked applications: {activity?.applications??'—'} · Saved schemes: {activity?.saved??'—'}</p><h4 className="font-semibold">Registrations by date</h4>{Object.entries(activity?.registrations||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-30).map(([day,count])=><div key={day}><p className="text-sm">{day} · {count}</p><div className="h-3 rounded bg-[#CBB07A]" style={{width:(100*count/Math.max(1,...Object.values(activity?.registrations||{})))+'%'}}/></div>)}<h4 className="font-semibold">Scheme verification breakdown</h4>{VERIFICATION_STATUS_OPTIONS.map(status=>{const n=schemes.filter(s=>s.verificationStatus===status).length;return <button key={status} onClick={()=>{setFilter(status);setPage(1);setTab('schemes')}} className="block w-full text-left"><p className="text-sm">{status} · {n}</p><div className="h-3 rounded bg-[#CBB07A]" style={{width:(100*n/Math.max(1,schemes.length))+'%'}}/></button>})}</div>
         ) : tab === 'users' ? (
-          <div className="space-y-3"><h3 className="font-semibold">Registered accounts · {userTotal}</h3>{users.map(u=><div key={u.id} className="rounded-xl border p-3 dark:border-slate-700"><p className="break-all text-sm">{u.id}</p><p className="text-xs opacity-75">{u.role} · Registered {u.createdAt.slice(0,10)}</p></div>)}<div className="flex gap-3"><button disabled={userPage<=1} onClick={()=>setUserPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><button disabled={userPage*25>=userTotal} onClick={()=>setUserPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div></div>
+          <div className="space-y-3"><h3 className="font-semibold">Registered accounts · {userTotal}</h3>{users.map(u=><div key={u.id} className="rounded-xl border p-3 dark:border-slate-700"><p className="break-all text-sm">{u.email}</p><p className="text-xs opacity-75">{u.role} · Registered {u.createdAt.slice(0,10)}</p></div>)}<div className="flex gap-3"><button disabled={userPage<=1} onClick={()=>setUserPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><button disabled={userPage*25>=userTotal} onClick={()=>setUserPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div></div>
         ) : tab === 'feedback' ? (
           <div className="space-y-3">
             {feedback.length === 0 ? (
