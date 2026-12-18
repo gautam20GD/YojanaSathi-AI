@@ -97,7 +97,8 @@ export async function generateAssistantReply(params: {
 
   const activeSchemes = params.schemes.filter((s) => s.verificationStatus !== 'Archived' && s.verificationStatus !== 'Draft');
   const terms = params.userMessage.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
-  const ranked = activeSchemes.map(s => ({s, score: terms.reduce((n,t) => n + (s.name.toLowerCase().includes(t) ? 5 : 0) + (s.categories.join(' ').toLowerCase().includes(t) ? 3 : 0) + (s.officialDescription.toLowerCase().includes(t) ? 1 : 0), 0)})).sort((a,b)=>b.score-a.score).slice(0,20).map(x=>x.s);
+  const normalized = params.userMessage.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const ranked = activeSchemes.map(s => ({s, score: (s.verificationStatus === 'Verified' ? 15 : 0) + (s.shortCode.length >= 4 && normalized.includes(s.shortCode.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')) ? 1000 : 0) + terms.reduce((n,t) => n + (s.name.toLowerCase().includes(t) ? 5 : 0) + (s.categories.join(' ').toLowerCase().includes(t) ? 3 : 0) + (s.officialDescription.toLowerCase().includes(t) ? 1 : 0), 0)})).sort((a,b)=>b.score-a.score).slice(0,20).map(x=>x.s);
   const schemeContext = ranked
     .map((s) => {
       const elig = params.eligibilityResults?.find((e) => e.schemeId === s.id);
