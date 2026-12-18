@@ -12,10 +12,5 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/index.ts": {
-      "includeFiles": "backend/data/bulk-schemes.json"
-    }
-  }
+  ]
 }
