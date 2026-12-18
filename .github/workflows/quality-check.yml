@@ -1,0 +1,37 @@
+name: Quality checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+        continue-on-error: true
+      - run: npm test
+      - name: Isolated load test
+        if: always()
+        run: |
+          npm start > /tmp/yojana-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='http://127.0.0.1:3000';
+          let ready=false;
+          for(let i=0;i<30;i++){try{if((await fetch(base+'/api/health')).ok){ready=true;break}}catch{} await new Promise(r=>setTimeout(r,1000))}
+          assert.ok(ready,'Local server not ready');
+          let ok=0,fail=0;const times=[];
+          for(let i=0;i<100;i++) await Promise.all(Array.from({length:10},async()=>{const t=performance.now();try{const r=await fetch(base+'/api/schemes');await r.arrayBuffer();if(r.ok)ok++;else fail++}catch{fail++}times.push(performance.now()-t)}));
+          times.sort((a,b)=>a-b);
+          console.log(JSON.stringify({requests:1000,concurrency:10,ok,fail,p95ms:times[949]}));
+          assert.equal(fail,0);
+          JS
