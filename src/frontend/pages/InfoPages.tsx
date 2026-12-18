@@ -134,6 +134,14 @@ export function AboutPage() {
           </div>
         </div>
 
+        <section className="mt-10 rounded-2xl border border-slate-300 p-6 dark:border-slate-700">
+          <p className="text-xs font-semibold uppercase tracking-widest">Medi-Caps University · Academic project</p>
+          <h2 className="mt-2 text-2xl font-bold">Meet the YojanaSathi AI team</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">{['Gautam Dharviya','Harshit Dhakad','Aakriti Jaiswal'].map(name=><div key={name} className="rounded-xl border border-slate-300 p-4 dark:border-slate-700"><p className="font-semibold">{name}</p><p className="text-sm opacity-75">Project team</p></div>)}</div>
+          <p className="mt-5 font-semibold">Project mentor: Jyoti Kukde</p>
+          <p className="mt-3 text-sm">YojanaSathi AI is an independent academic project, not an official government portal. Confirm eligibility and application details with the relevant provider.</p>
+          <Link to="/dashboard" className="mt-4 inline-block underline">Return to dashboard</Link>
+        </section>
         {/* Citizen Feedback Form */}
         <section className="mt-12 rounded-2xl border border-[#E6E1D6] bg-white p-6 sm:p-8 dark:border-[#1F2E42] dark:bg-[#111C2B]">
           <h2 className="font-display text-xl font-semibold">{t.info.feedbackTitle}</h2>
