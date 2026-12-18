@@ -62,10 +62,12 @@ export function HomePage() {
             <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-[#E6E1D6] bg-gradient-to-br from-[#0F1D2E] via-[#1B3A4B] to-[#5F7F6E] dark:border-[#1F2E42]">
               <img
                 src="https://www.pmindia.gov.in/wp-content/uploads/2024/09/H20240910165956.jpg"
+                onError={e => { e.currentTarget.style.display = "none"; }}
                 alt="Prime Minister chairing the Semiconductor Executives roundtable, September 2024"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover lg:h-full"
+                className="absolute inset-0 h-full w-full object-cover lg:h-full"
               />
+              <div className="flex min-h-[280px] h-full items-center justify-center p-8 text-center text-white"><div><ShieldCheck className="mx-auto mb-4 h-16 w-16"/><p className="text-2xl font-bold">YojanaSathi AI</p><p className="mt-2">Discover • Understand • Apply • Track</p></div></div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
                 <p className="font-display text-sm font-semibold">
                   {t.brand.name} — {t.brand.tagline}<span className="block text-xs">Photo: Prime Minister’s Office, 10 September 2024</span>
@@ -162,15 +164,16 @@ export function HomePage() {
                 to={`/schemes?category=${encodeURIComponent(card.cat)}`}
                 className="group overflow-hidden rounded-2xl border border-[#E6E1D6] bg-[#FAF8F4] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#1F2E42] dark:bg-[#111C2B]"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-[#E6E1D6] dark:bg-[#162334]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#E6E1D6] dark:bg-[#162334]">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center text-teal-700 dark:text-teal-200"><BookOpen className="h-10 w-10"/><span className="font-semibold">{card.title}</span></div>
                   <img
                     src={card.img}
                     loading="lazy"
                     decoding="async"
-                    onError={e => { e.currentTarget.style.visibility = "hidden"; }}
+                    onError={e => { e.currentTarget.style.display = "none"; }}
                     alt={card.alt}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
                 <div className="p-5">
