@@ -9,9 +9,14 @@ import { generateId } from '../utils/security.ts';
 const router = Router();
 
 const profileUpdateSchema = z.object({
-  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120).regex(/^[\p{L}\p{M} .’'-]+$/u, 'Enter a valid name without numbers or symbols.'),
   age: z.union([z.number().int().min(1, 'Age must be between 1 and 120 years.').max(120, 'Age must be between 1 and 120 years.'), z.null()]).optional(),
-  dateOfBirth: z.string().max(32).optional().default(''),
+  dateOfBirth: z.string().max(32).refine(value => {
+    if (!value) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value && date.getTime() <= Date.now();
+  }, 'Enter a valid date of birth that is not in the future.').optional().default(''),
   gender: z.enum(['Female', 'Male', 'Other', 'Prefer Not to Say', '']).optional().default(''),
   state: z.string().max(80).optional().default(''),
   district: z.string().max(80).optional().default(''),
