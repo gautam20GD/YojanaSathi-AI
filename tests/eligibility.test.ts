@@ -43,7 +43,9 @@ describe('Deterministic Eligibility Engine', () => {
     assert.equal(res.classification, 'Likely Eligible');
     assert.equal(res.conditionsNotSatisfied.length, 0);
     assert.equal(res.missingInformation.length, 0);
-    assert.ok(res.conditionsSatisfied.length >= 3);
+    assert.ok(res.conditionsSatisfied.some(c => /farmer/i.test(c)));
+    assert.ok(res.conditionsSatisfied.some(c => /nationwide|all Indian states/i.test(c)));
+    assert.ok(!res.conditionsSatisfied.some(c => /age requirement|income.*limit/i.test(c)));
   });
 
   it('NEVER classifies missing profile info as a failure — returns Potentially Eligible', () => {
