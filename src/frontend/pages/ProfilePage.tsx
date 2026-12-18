@@ -175,6 +175,7 @@ export function ProfilePage() {
               <input
                 id="prof-dob"
                 type="date"
+                max={new Date().toISOString().slice(0, 10)}
                 value={form.dateOfBirth || ''}
                 onChange={(e) => setForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
                 className="mt-1.5 w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-sm dark:border-[#1F2E42] dark:bg-[#0A121C]"
