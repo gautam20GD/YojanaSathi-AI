@@ -39,6 +39,13 @@ export function SchemesPage() {
   const { language, localizeScheme, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [provider, setProvider] = useState<'All'|'Government'|'Private'>('All');
+  const privateItems = [
+    {name:'Reliance Foundation Undergraduate Scholarships',url:'https://scholarships.reliancefoundation.org/UG_Scholarship.aspx',description:'Merit and financial-need based support for first-year undergraduate students.',status:'2026–27 applications closed'},
+    {name:'Sitaram Jindal Foundation Scholarship',url:'https://app.sitaramjindalfoundation.org/Student/ApplyStudentScholarship/0',description:'Educational assistance for eligible school, diploma and degree students.',status:'Confirm current application window with provider'},
+    {name:'Foundation for Excellence Scholarships',url:'https://ffe.org/scholarships/',description:'Support for financially disadvantaged students in eligible professional degree programmes.',status:'Check current application window and entrance-rank requirements'}
+  ];
+
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [stateFilter, setStateFilter] = useState(searchParams.get('state') || 'All');
   const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category') || 'All');
@@ -48,6 +55,7 @@ export function SchemesPage() {
   const [sort, setSort] = useState(searchParams.get('sort') || 'name');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
 
+  const privateMatches = privateItems.filter(item => (!q.trim() || (item.name+' '+item.description+' student education scholarship private').toLowerCase().includes(q.trim().toLowerCase())) && (categoryFilter === 'All' || categoryFilter === 'Education and Scholarships') && stateFilter === 'All' && classificationFilter === 'All' && availabilityFilter === 'All' && eligibilityFilter === 'All');
   const [data, setData] = useState<SchemesResponse | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -128,6 +136,7 @@ export function SchemesPage() {
   };
 
   const resetFilters = () => {
+    setProvider('All');
     setQ('');
     setStateFilter('All');
     setCategoryFilter('All');
@@ -285,6 +294,17 @@ export function SchemesPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2" aria-label="Opportunity provider">
+        {(['All','Government','Private'] as const).map(p=><button key={p} type="button" aria-pressed={provider===p} onClick={()=>setProvider(p)} className={`rounded-xl border px-4 py-2 text-sm font-semibold ${provider===p?'bg-teal-800 text-white':'border-slate-300'}`}>{p==='All'?'All opportunities':p==='Government'?'Government schemes':'Private scholarships'}</button>)}
+      </div>
+      {provider!=='Government' && <section className="space-y-3">
+        <h3 className="text-lg font-bold">Private scholarships</h3>
+        <p className="text-xs">Provider sources reviewed 19 Dec 2026. No automatic eligibility or award guarantee. Government filters do not establish private eligibility.</p>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map(item=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
+        {!privateMatches.length && <p className="text-sm">No private matches for these filters.</p>}
+      </section>}
+      {provider!=='Private' && <>
+      <h3 className="text-lg font-bold">Government schemes</h3>
       {error && <ErrorBanner message={error} onRetry={loadSchemes} />}
 
       {loading ? (
@@ -420,6 +440,7 @@ export function SchemesPage() {
           )}
         </>
       )}
+      </>}
     </div>
   );
 
