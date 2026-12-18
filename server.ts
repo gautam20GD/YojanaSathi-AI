@@ -33,6 +33,7 @@ export function createApp() {
       status: 'ok',
       service: 'YojanaSathi AI',
       database: databaseMode(),
+      databaseRevision: 'neon-production-v1',
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY'),
       timestamp: new Date().toISOString(),
     });
