@@ -11,7 +11,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,17 +32,19 @@ jobs:
           }
           // Check a bounded rotating batch; never promote records based on HTTP status.
           const offset=process.env.GITHUB_EVENT_NAME==='push'?0:(Math.floor(Date.now()/604800000)*100)%report.length;
-          const batch=report.slice(offset,offset+(process.env.GITHUB_EVENT_NAME==='push'?300:100));
+          const batch=report.slice(offset,offset+(process.env.GITHUB_EVENT_NAME==='push'?600:100));
           for(const r of batch){
             try{
               const res=await fetch(r.source,{signal:AbortSignal.timeout(8000),redirect:'manual'});
               r.httpStatus=res.status;
+              r.checkedAt=new Date().toISOString();
+              r.linkReview=res.ok?'reachable-content-not-verified':'requires-link-review';
               await res.body?.cancel();
             }catch{r.httpStatus='unreachable';}
             await new Promise(r=>setTimeout(r,1000));
           }
           fs.writeFileSync('scheme-audit.json',JSON.stringify({date:new Date().toISOString(),total:report.length,checked:batch.length,offset,records:report},null,2));
-          console.log(JSON.stringify({total:report.length,checked:batch.length,fullyVerified:0,offset}));
+          console.log(JSON.stringify({total:report.length,checked:batch.length,fullyVerified:0,reachable:batch.filter(r=>r.linkReview==='reachable-content-not-verified').length,offset}));
           JS
       - uses: actions/upload-artifact@v4
         with:
