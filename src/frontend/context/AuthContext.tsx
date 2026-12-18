@@ -69,6 +69,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener('ys-session-expired', onExpired);
+    return () => window.removeEventListener('ys-session-expired', onExpired);
+  }, []);
+
   const login = async (email: string, password: string) => {
     const data = await apiRequest<{ token: string; user: PublicUser }>('/api/auth/login', {
       method: 'POST',
