@@ -19,6 +19,29 @@ export function AiAssistantPage() {
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageRecord[]>([]);
   const [input, setInput] = useState('');
+  const [voiceLanguage, setVoiceLanguage] = useState('hi-IN');
+  const [listening, setListening] = useState(false);
+  const startVoice = () => {
+    const w = window as unknown as {SpeechRecognition?: new()=>any; webkitSpeechRecognition?: new()=>any};
+    const Recognition = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Recognition) { setError('Voice input is unavailable in this browser. Please type your question.'); return; }
+    try {
+      const recognition = new Recognition();
+      recognition.lang = voiceLanguage;
+      recognition.interimResults = false;
+      recognition.onresult = (event: any) => setInput(event.results[0][0].transcript);
+      recognition.onerror = () => {setListening(false);setError('Microphone unavailable. Check permissions or type your question.');};
+      recognition.onend = () => setListening(false);
+      recognition.start(); setListening(true);
+    } catch {setListening(false);setError('Unable to start microphone.');}
+  };
+  const speak = (content: string) => {
+    if (!('speechSynthesis' in window)) {setError('Audio playback is unavailable in this browser.');return;}
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(content);
+    utterance.lang = voiceLanguage;
+    window.speechSynthesis.speak(utterance);
+  };
   const [includeProfile, setIncludeProfile] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -181,6 +204,7 @@ export function AiAssistantPage() {
         <section className="flex min-h-[540px] flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 lg:col-span-8 dark:border-[#1F2E42] dark:bg-[#111C2B]">
           <div>
             <p className="text-xs text-[#5B6777] dark:text-[#A9B4C2]">{t.assistant.subtitle}</p>
+            <div className="mt-3 flex flex-wrap gap-2 items-center"><label htmlFor="voice-lang">Voice language</label><select id="voice-lang" value={voiceLanguage} onChange={e=>setVoiceLanguage(e.target.value)} className="rounded border p-2"><option value="hi-IN">Hindi</option><option value="en-IN">English</option><option value="mr-IN">Marathi</option></select><button type="button" disabled={listening || sending} onClick={startVoice} className="rounded bg-teal-700 px-3 py-2 text-white">{listening?'Listening…':'🎙 Speak'}</button><button type="button" onClick={()=>window.speechSynthesis?.cancel()} className="rounded border px-3 py-2">Stop audio</button></div>
           </div>
 
           <div className="my-4 flex-1 space-y-4 overflow-y-auto pr-1 max-h-[460px]">
@@ -214,6 +238,7 @@ export function AiAssistantPage() {
                   }`}
                 >
                   <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
+                  {m.role === "assistant" && <button type="button" onClick={()=>speak(m.content)} className="mt-2 rounded border px-3 py-2 text-xs">🔊 Read aloud</button>}
 
                   {m.citations && m.citations.length > 0 && (
                     <div className="mt-3 border-t border-[#E6E1D6] pt-2.5 text-xs dark:border-[#1F2E42]">
