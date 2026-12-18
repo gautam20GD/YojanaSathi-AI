@@ -154,6 +154,18 @@ describe('API Integration & RBAC Tests', () => {
     assert.equal(nsp?.classification, 'Likely Eligible');
   });
 
+  it('evaluates public eligibility even with an expired or invalid session', async () => {
+    for (const token of ['', 'invalid-session']) {
+      const response = await fetch(`${baseUrl}/api/schemes/eligibility/evaluate`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer '+token} : {})},
+        body: JSON.stringify({profile:{age:24,state:'Madhya Pradesh'},schemeId:'pm-kisan'}),
+      });
+      assert.equal(response.status,200);
+      assert.ok((await response.json()).result);
+    }
+  });
+
   it('searches schemes, bookmarks, creates an application, and updates status history', async () => {
     const search = await fetch(`${baseUrl}/api/schemes?q=PM-KISAN`);
     assert.equal(search.status, 200);
