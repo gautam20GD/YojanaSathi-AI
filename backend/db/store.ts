@@ -1,3 +1,4 @@
+import { loadBulkSchemes } from '../data/bulkSchemes.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { INITIAL_VERIFIED_SCHEMES } from '../data/verifiedSchemes.ts';
@@ -39,7 +40,7 @@ const DB_PATH = path.join(DATA_DIR, 'yojanasathi-db.json');
 function createInitialDb(): DatabaseSchema {
   return {
     users: [],
-    schemes: INITIAL_VERIFIED_SCHEMES,
+    schemes: [...new Map([...loadBulkSchemes(), ...INITIAL_VERIFIED_SCHEMES].map(s => [s.id, s])).values()],
     applications: [],
     savedSchemes: [],
     notifications: [],
@@ -57,7 +58,7 @@ function hydrateDb(parsed: Partial<DatabaseSchema>): DatabaseSchema {
   const base = createInitialDb();
   return {
     users: Array.isArray(parsed.users) ? parsed.users : base.users,
-    schemes: Array.isArray(parsed.schemes) && parsed.schemes.length > 0 ? parsed.schemes : base.schemes,
+    schemes: [...new Map([...base.schemes, ...(Array.isArray(parsed.schemes) ? parsed.schemes : [])].map(s => [s.id, s])).values()],
     applications: Array.isArray(parsed.applications) ? parsed.applications : base.applications,
     savedSchemes: Array.isArray(parsed.savedSchemes) ? parsed.savedSchemes : base.savedSchemes,
     notifications: Array.isArray(parsed.notifications) ? parsed.notifications : base.notifications,
