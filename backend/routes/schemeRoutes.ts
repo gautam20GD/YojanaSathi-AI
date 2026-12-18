@@ -31,19 +31,28 @@ router.get('/', (req: AuthenticatedRequest, res) => {
   );
 
   if (q) {
+    const aliases: Record<string, string[]> = {
+      businessman: ['business', 'entrepreneur', 'enterprise', 'msme', 'self-employ'],
+      business: ['business', 'entrepreneur', 'enterprise', 'msme', 'self-employ'],
+      vyapar: ['business', 'entrepreneur', 'enterprise', 'msme'],
+      kisan: ['farmer', 'agriculture', 'kisan'],
+      student: ['student', 'scholarship', 'education'],
+      naukri: ['employment', 'skill', 'job'],
+    };
+    const terms = aliases[q] || [q];
     schemes = schemes.filter((s) => {
       const loc = localizeScheme(s, lang);
-      return (
-        s.name.toLowerCase().includes(q) ||
-        loc.name.toLowerCase().includes(q) ||
-        s.shortCode.toLowerCase().includes(q) ||
-        s.officialDescription.toLowerCase().includes(q) ||
-        loc.officialDescription.toLowerCase().includes(q) ||
-        s.department.toLowerCase().includes(q) ||
-        loc.department.toLowerCase().includes(q) ||
-        s.targetBeneficiaries.some((b) => b.toLowerCase().includes(q)) ||
-        loc.targetBeneficiaries.some((b) => b.toLowerCase().includes(q))
-      );
+      return terms.some(term => (
+        s.name.toLowerCase().includes(term) ||
+        loc.name.toLowerCase().includes(term) ||
+        s.shortCode.toLowerCase().includes(term) ||
+        s.officialDescription.toLowerCase().includes(term) ||
+        loc.officialDescription.toLowerCase().includes(term) ||
+        s.department.toLowerCase().includes(term) ||
+        loc.department.toLowerCase().includes(term) ||
+        s.targetBeneficiaries.some((b) => b.toLowerCase().includes(term)) ||
+        loc.targetBeneficiaries.some((b) => b.toLowerCase().includes(term)) || s.categories.some(c => c.toLowerCase().includes(term))
+      ));
     });
   }
 
