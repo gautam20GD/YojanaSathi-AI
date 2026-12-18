@@ -138,7 +138,8 @@ router.post('/register', async (req, res) => {
     updatedAt: now,
   };
 
-  await mutateDb((db) => {
+  const registered = await mutateDb((db) => {
+    if (db.users.some(u => u.email.toLowerCase() === emailNormalized)) return false;
     db.users.push(newUser);
     db.notifications.push({
       id: generateId('notif'),
@@ -150,7 +151,9 @@ router.post('/register', async (req, res) => {
       isRead: false,
       createdAt: now,
     });
+    return true;
   });
+  if (!registered) return res.status(409).json({error:'An account with this email address already exists. Please log in instead.'});
 
   const token = createSessionToken(newUser.id, newUser.role);
   setSessionCookie(res, token);
