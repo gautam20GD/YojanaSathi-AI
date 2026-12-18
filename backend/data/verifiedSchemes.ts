@@ -46,13 +46,13 @@ export const INITIAL_VERIFIED_SCHEMES: GovernmentScheme[] = [
     classification: 'Central',
     applicableState: 'All India',
     categories: ['Farmers and Agriculture', 'Financial Assistance', 'Rural Development', 'Central Government Schemes'],
-    targetBeneficiaries: ['Small & Marginal Farmers', 'Landholding Farmer Families'],
+    targetBeneficiaries: ['Landholding Farmer Families'],
     eligibilityRequirementsSummary: [
       'Must be a landholding farmer family cultivating cultivable land as per state land records.',
       'Institutional landholders, serving/retired higher-income government employees, and income tax payers are excluded.',
       'e-KYC and Aadhaar-bank seeding are required on the official portal before disbursement.',
     ],
-    ageRestrictionsText: '18 years and above (adult landholder)',
+    ageRestrictionsText: 'Family-based eligibility; confirm individual beneficiary and land records with the official portal.',
     incomeRestrictionsText: 'Excludes Income Tax payers and constitutional post holders',
     educationRequirementsText: 'No formal education required',
     categoryRestrictionsText: 'Open to all social categories',
@@ -76,21 +76,21 @@ export const INITIAL_VERIFIED_SCHEMES: GovernmentScheme[] = [
       'Verify Aadhaar seeding with bank account (NPCI mapper)',
       'Keep scanned copy of latest land Khata/Khatauni ready',
     ],
-    applicationDatesText: 'Open throughout the year (4-monthly installment cycles)',
+    applicationDatesText: 'Check the official portal for registration and verification status; benefits follow installment cycles.',
     applicationDeadlineIso: null,
-    applicationAvailability: 'Open Year-Round',
+    applicationAvailability: 'Check Official Portal',
     officialApplicationUrl: 'https://pmkisan.gov.in/',
-    officialSourceUrl: 'https://www.pmkisan.gov.in/',
-    lastVerifiedDate: '2026-10-15',
+    officialSourceUrl: 'https://www.pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines%28English%29.pdf',
+    lastVerifiedDate: '2026-12-18',
     verificationStatus: 'Verified',
     criteria: {
-      minAge: 18,
+      minAge: null,
       maxAge: null,
       maxAnnualIncomeInr: null,
       allowedStates: ['All India'],
       allowedResidences: [],
       requiresFarmer: true,
-      specificConditionsNote: 'Confirm land ownership and all official exclusion categories, including income tax paid in the last assessment year. No fixed annual income ceiling is specified.'
+      specificConditionsNote: 'Confirm cultivable land ownership, family-level benefit, official exclusions and land acquisition date. Cases involving land acquired after 1 February 2019 or duplicate family benefits may require physical verification. No fixed annual income ceiling is specified.'
     },
     faqs: [
       {
