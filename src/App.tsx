@@ -48,7 +48,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
     return <AuthLoadingScreen />;
   }
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/admin/login" replace />;
   }
   if (user.role !== 'admin') {
     return (
@@ -126,7 +126,7 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/schemes" element={<SchemesPage />} />
       <Route path="/schemes/:id" element={<SchemeDetailPage />} />
-      <Route path="/eligibility" element={<EligibilityCheckerPage />} />
+      <Route path="/eligibility" element={<ProtectedRoute><EligibilityCheckerPage /></ProtectedRoute>} />
       <Route path="/how-it-works" element={<HowItWorksPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
