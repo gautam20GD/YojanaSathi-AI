@@ -15,9 +15,9 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --no-audit --no-fund
+      - run: npm run import:schemes
       - run: npm run build
       - run: npm run lint
-        continue-on-error: true
       - run: npm test
       - name: Isolated load test
         if: success() || failure()
