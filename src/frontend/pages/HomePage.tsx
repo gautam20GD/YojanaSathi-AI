@@ -61,11 +61,11 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-[#E6E1D6] bg-gradient-to-br from-[#0F1D2E] via-[#1B3A4B] to-[#5F7F6E] dark:border-[#1F2E42]">
               <img
-                src="https://www.pmindia.gov.in/wp-content/uploads/2024/09/H20240910165956.jpg"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Official%20Photograph%20of%20Prime%20Minister%20Narendra%20Modi%2001.jpg"
                 onError={e => { e.currentTarget.style.display = "none"; }}
-                alt="Prime Minister chairing the Semiconductor Executives roundtable, September 2024"
+                alt="Official portrait of Prime Minister Narendra Modi"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 z-10 h-full w-full object-cover lg:h-full"
+                className="absolute inset-0 z-10 h-full w-full object-cover object-top lg:h-full"
               />
               <div className="flex min-h-[280px] h-full items-center justify-center p-8 text-center text-white"><div><ShieldCheck className="mx-auto mb-4 h-16 w-16"/><p className="text-2xl font-bold">YojanaSathi AI</p><p className="mt-2">Discover • Understand • Apply • Track</p></div></div>
               <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
@@ -78,7 +78,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://www.pmindia.gov.in/" className="hover:underline">Hero photo source: Prime Minister’s Office</a></p>
+      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://commons.wikimedia.org/wiki/File:Official_Photograph_of_Prime_Minister_Narendra_Modi_01.jpg" className="hover:underline">Photo: Prime Minister’s Office (GODL-India; cropped to fit)</a></p>
       {/* How YojanaSathi AI Works */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
