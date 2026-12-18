@@ -11,8 +11,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "import:schemes": "node scripts/import-schemes.mjs",
-    "prebuild": "npm run import:schemes"
+    "import:schemes": "node scripts/import-schemes.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.0",
