@@ -1,0 +1,51 @@
+name: iPhone WebKit verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install playwright --no-audit --no-fund && npx playwright install --with-deps webkit
+      - run: |
+          mkdir -p screenshots
+          node --input-type=module <<'JS'
+          import {webkit,devices} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await webkit.launch();
+          try {
+            for(const name of ['iPhone SE','iPhone 13','iPhone 15 Pro']){
+              const context=await browser.newContext({...devices[name]});
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              const base='https://yojanasathi-ai-v2.vercel.app';
+              await page.goto(base,{waitUntil:'domcontentloaded'});
+              await page.locator('main h1').first().waitFor({state:'visible',timeout:30000});
+              await page.screenshot({path:'screenshots/'+name+'-home.png',fullPage:true});
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow');
+              await page.locator('footer').scrollIntoViewIfNeeded();
+              assert.ok(await page.evaluate(()=>scrollY>0),'Page must scroll');
+              await page.goto(base+'/schemes',{waitUntil:'domcontentloaded'});
+              await page.locator('article').first().waitFor({state:'visible',timeout:30000});
+              await page.screenshot({path:'screenshots/'+name+'-schemes.png',fullPage:true});
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Scheme overflow');
+              assert.deepEqual(errors,[]);
+              console.log(name,'PASS');
+              await context.close();
+            }
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-browser-screenshots
+          path: screenshots/
+          retention-days: 7
