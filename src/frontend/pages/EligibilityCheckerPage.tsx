@@ -95,6 +95,7 @@ export function EligibilityCheckerPage() {
   formProfileRef.current = formProfile;
 
   const runEvaluation = async (profileToUse: Partial<UserProfile>, langToUse = language) => {
+    setEvalData(null);
     setLoading(true);
     setError(null);
     try {
@@ -126,6 +127,7 @@ export function EligibilityCheckerPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formProfile.age == null) { setEvalData(null); setError('Please enter your age.'); return; }
     runEvaluation(formProfile, language);
   };
 
@@ -166,8 +168,10 @@ export function EligibilityCheckerPage() {
             <input
               id="elig-age"
               type="number"
-              min={0}
+              min={1}
+              step={1}
               max={120}
+              aria-invalid={formProfile.age != null && (!Number.isInteger(formProfile.age) || formProfile.age < 1 || formProfile.age > 120)}
               value={formProfile.age ?? ''}
               onChange={(e) =>
                 setFormProfile((p) => ({
@@ -178,6 +182,7 @@ export function EligibilityCheckerPage() {
               placeholder={t.eligibility.agePlaceholder}
               className="mt-1.5 w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-sm tabular-nums dark:border-[#1F2E42] dark:bg-[#0A121C]"
             />
+              {formProfile.age != null && (!Number.isInteger(formProfile.age) || formProfile.age < 1 || formProfile.age > 120) && <p role="alert" className="mt-1 text-xs text-red-600">Invalid age. Enter a whole number from 1 to 120.</p>}
           </div>
 
           <div>
