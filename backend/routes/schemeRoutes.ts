@@ -148,6 +148,10 @@ function handleEligibilityEvaluate(req: AuthenticatedRequest, res: import('expre
     | Partial<UserProfile>
     | null;
   const profileToEvaluate: Partial<UserProfile> = bodyProfile || req.authUser?.profile || {};
+  const age = profileToEvaluate.age;
+  if (age != null && (typeof age !== 'number' || !Number.isInteger(age) || age < 1 || age > 120)) {
+    return res.status(400).json({ error: 'Invalid age. Enter a whole number between 1 and 120 years.', field: 'age' });
+  }
   const schemeId = typeof req.body?.schemeId === 'string' ? req.body.schemeId : null;
 
   if (schemeId) {
