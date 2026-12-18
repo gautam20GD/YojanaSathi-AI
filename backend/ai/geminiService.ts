@@ -20,7 +20,7 @@ const LANGUAGE_LABELS: Record<LanguageCode, string> = {
 };
 
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || apiKey.trim() === '') {
     const err = new Error('Gemini API key is not configured on the server.');
     (err as Error & { statusCode?: number; code?: string }).statusCode = 503;
@@ -31,19 +31,19 @@ function getGeminiClient(): GoogleGenAI {
     apiKey,
     httpOptions: {
       timeout: 12000,
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
+
     },
   });
 }
 
 async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleGenAI['models']['generateContent']>[0]) {
-  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-4-hydrogen'])];
+  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
   let last: unknown;
   for (const model of models) {
     try {
-      return await ai.models.generateContent({...request, model});
+      const response = await ai.models.generateContent({...request, model});
+      if (!response.text?.trim()) throw new Error('Empty Gemini response');
+      return response;
     } catch (error) {
       last = error;
       const status = Number((error as {status?: number; statusCode?: number})?.status || (error as {statusCode?: number})?.statusCode);
@@ -72,7 +72,7 @@ export function mapGeminiError(error: unknown): { status: number; code: string; 
     };
   }
 
-  console.error('[Gemini Upstream Error]', { statusCode, message: rawMessage.slice(0, 300) });
+  console.error('[Gemini Upstream Error]', { statusCode, errorType: error instanceof Error ? error.name : typeof error });
 
   if (statusCode === 429 || rawMessage.includes('RESOURCE_EXHAUSTED')) {
     return {
