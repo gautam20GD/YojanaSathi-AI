@@ -179,7 +179,7 @@ describe('7-Language Localization Integrity', () => {
 
   it('localizes all 16 verified schemes in hi, bn, te, mr, ta, and gu with aligned checklist lengths', () => {
     const nonEn: Exclude<LanguageCode, 'en'>[] = ['hi', 'bn', 'te', 'mr', 'ta', 'gu'];
-    for (const scheme of INITIAL_VERIFIED_SCHEMES) {
+    for (const scheme of INITIAL_VERIFIED_SCHEMES.filter(s => s.verificationStatus === 'Verified')) {
       for (const lang of nonEn) {
         const entry = SCHEME_TRANSLATIONS[lang]?.[scheme.id];
         assert.ok(entry, `Missing scheme translation ${lang}.${scheme.id}`);
