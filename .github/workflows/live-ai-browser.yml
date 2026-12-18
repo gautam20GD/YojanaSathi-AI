@@ -37,6 +37,16 @@ jobs:
               console.log('scheme cards',await page.locator('article').count());
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Scheme layout overflow');
               assert.ok(await page.locator('article').count()>0);
+              const photos=page.locator('article img');
+              const count=await photos.count();
+              assert.ok(count>0,'Scheme photos missing');
+              for(let i=0;i<Math.min(count,12);i++){
+                const img=photos.nth(i);
+                await img.scrollIntoViewIfNeeded();
+                await img.evaluate(el=>el.decode());
+                assert.ok(await img.evaluate(el=>el.naturalWidth>0),'Scheme image failed');
+              }
+              console.log('Scheme image loading verified',width,Math.min(count,12));
               await page.close();
             }
           } finally {await browser.close();}
