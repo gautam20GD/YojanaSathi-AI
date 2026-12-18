@@ -19,7 +19,12 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use('/api', (_req, res, next) => {
-    withDatabase(next).catch(() => res.status(503).json({error:'Shared database temporarily unavailable. Please retry.'}));
+    withDatabase(next).catch((err: unknown) => {
+      const e = err as {code?: string; message?: string};
+      const code = !process.env.DATABASE_URL ? 'DB_NOT_CONFIGURED' : /^[A-Z0-9_]{3,20}$/.test(e.code || '') ? e.code : 'DB_CONNECTION_FAILED';
+      console.error('Database initialization failed', code);
+      res.status(503).json({error:'Shared database temporarily unavailable. Please retry.', code});
+    });
   });
   app.use(attachAuth);
 
