@@ -30,7 +30,11 @@ const VERIFICATION_STATUS_OPTIONS: VerificationStatus[] = [
 
 export function AdminDashboardPage() {
   const { language, t, localizeScheme } = useLanguage();
-  const [tab, setTab] = useState<'schemes' | 'feedback' | 'audit'>('schemes');
+  const [tab, setTab] = useState<'schemes' | 'feedback' | 'audit' | 'users'>('schemes');
+  const [users,setUsers]=useState<{id:string;role:string;createdAt:string}[]>([]);
+  const [userPage,setUserPage]=useState(1);
+  const [userTotal,setUserTotal]=useState(0);
+  useEffect(()=>{if(tab!=='users')return;apiRequest<{total:number;items:{id:string;role:string;createdAt:string}[]}>(`/api/admin/users?page=${userPage}`).then(r=>{setUsers(r.items);setUserTotal(r.total)}).catch(e=>setError(String(e)));},[tab,userPage]);
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('All');
   const [page,setPage]=useState(1);
@@ -267,12 +271,13 @@ export function AdminDashboardPage() {
         )}
 
         {/* Section Tabs */}
-        <div className="flex gap-1 rounded-xl bg-[#EFECE4] p-1 w-fit dark:bg-[#111C2B]">
+        <div className="flex flex-wrap gap-1 rounded-xl bg-[#EFECE4] p-1 w-fit dark:bg-[#111C2B]">
           {(
             [
               ['schemes', `${t.admin.tabSchemes} (${schemes.length})`],
               ['feedback', `${t.admin.tabFeedback} (${feedback.length})`],
               ['audit', `${t.admin.tabAudit} (${auditLogs.length})`],
+              ['users', 'Users'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -345,6 +350,8 @@ export function AdminDashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><span>{filtered.length} matches · Page {Math.min(page,pages)} / {pages}</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div>
           </div>
+        ) : tab === 'users' ? (
+          <div className="space-y-3"><h3 className="font-semibold">Registered accounts · {userTotal}</h3>{users.map(u=><div key={u.id} className="rounded-xl border p-3 dark:border-slate-700"><p className="break-all text-sm">{u.id}</p><p className="text-xs opacity-75">{u.role} · Registered {u.createdAt.slice(0,10)}</p></div>)}<div className="flex gap-3"><button disabled={userPage<=1} onClick={()=>setUserPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><button disabled={userPage*25>=userTotal} onClick={()=>setUserPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div></div>
         ) : tab === 'feedback' ? (
           <div className="space-y-3">
             {feedback.length === 0 ? (
