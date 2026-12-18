@@ -72,7 +72,7 @@ export function ApplicationTrackerPage() {
       <div className="space-y-6">
         <div>
           <h2 className="font-display text-2xl font-bold">{t.tracker.title}</h2>
-          <p className="mt-1 text-sm text-[#465362] dark:text-[#A9B4C2]">{t.tracker.subtitle}</p>
+          <p className="mt-1 text-sm text-[#465362] dark:text-[#A9B4C2]">{t.tracker.subtitle}</p><div role="note" className="my-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">This is your personal application workspace. Checklist progress, reference numbers and status updates are entered by you; they are not live government status. Confirm official status on the department portal before marking an application approved.</div>
         </div>
 
         {error && <ErrorBanner message={error} onRetry={loadApps} />}
