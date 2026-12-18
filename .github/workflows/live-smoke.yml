@@ -1,0 +1,26 @@
+name: Live production smoke
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://yojanasathi-ai-v2.vercel.app';
+          for(const path of ['/','/admin/login','/api/health','/api/schemes','/api/schemes/catalog/stats']){
+            const r=await fetch(base+path,{signal:AbortSignal.timeout(30000)});
+            console.log(path,r.status);
+            assert.ok(r.ok);
+            if(path.startsWith('/api/')){const j=await r.json();console.log(JSON.stringify({status:j.status,geminiConfigured:j.geminiConfigured,total:j.total,verified:j.verified,madhyaPradesh:j.madhyaPradesh}));if(path.includes('stats'))assert.ok(j.total>=1000);}
+          }
+          JS
