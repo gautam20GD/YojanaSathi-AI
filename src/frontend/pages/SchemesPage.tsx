@@ -140,7 +140,7 @@ export function SchemesPage() {
   };
 
   const Content = (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#0F1D2E] dark:text-[#F4F1EA]">
@@ -176,7 +176,7 @@ export function SchemesPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-[#5F7F6E] dark:text-[#78A08B]" aria-hidden="true" />
             <select
               aria-label={t.schemes.sortAria}
@@ -185,7 +185,7 @@ export function SchemesPage() {
                 setSort(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2.5 text-sm dark:border-[#1F2E42] dark:bg-[#0A121C]"
+              className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2.5 text-sm dark:border-[#1F2E42] dark:bg-[#0A121C]"
             >
               <option value="name">{t.schemes.sortName}</option>
               <option value="verifiedDate">{t.schemes.sortVerified}</option>
@@ -194,7 +194,7 @@ export function SchemesPage() {
           </div>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <select
             aria-label={t.schemes.filterStateAria}
             value={stateFilter}
@@ -202,7 +202,7 @@ export function SchemesPage() {
               setStateFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
+            className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
           >
             <option value="All">{t.schemes.allStates}</option>
             {INDIAN_STATES_AND_UTS.map((s) => (
@@ -219,7 +219,7 @@ export function SchemesPage() {
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
+            className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
           >
             <option value="All">{t.schemes.allCategories}</option>
             {SCHEME_CATEGORIES.map((c) => (
@@ -236,7 +236,7 @@ export function SchemesPage() {
               setClassificationFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
+            className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
           >
             <option value="All">{t.schemes.allTypes}</option>
             <option value="Central">{t.schemes.centralOnly}</option>
@@ -250,7 +250,7 @@ export function SchemesPage() {
               setAvailabilityFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
+            className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
           >
             <option value="All">{t.schemes.allAvailability}</option>
             <option value="Open Year-Round">{translateAvailability('Open Year-Round', language)}</option>
@@ -266,7 +266,7 @@ export function SchemesPage() {
                 setEligibilityFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
+              className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3 py-2 text-xs font-medium dark:border-[#1F2E42] dark:bg-[#0A121C]"
             >
               <option value="All">{t.schemes.allEligibility}</option>
               <option value="Likely Eligible">{t.eligibility.likelyEligible}</option>
@@ -277,7 +277,7 @@ export function SchemesPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-xl border border-[#E6E1D6] px-3 py-2 text-xs font-semibold text-[#465362] hover:bg-[#F3EFE7] dark:border-[#1F2E42] dark:text-[#A9B4C2]"
+              className="min-w-0 max-w-full rounded-xl border border-[#E6E1D6] px-3 py-2 text-xs font-semibold text-[#465362] hover:bg-[#F3EFE7] dark:border-[#1F2E42] dark:text-[#A9B4C2]"
             >
               {t.schemes.clearFilters}
             </button>
@@ -305,7 +305,7 @@ export function SchemesPage() {
         />
       ) : (
         <>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {data?.items.map((rawScheme) => {
               const scheme = localizeScheme(rawScheme);
               const isSaved = savedIds.has(scheme.id);
@@ -321,7 +321,7 @@ export function SchemesPage() {
               return (
                 <article
                   key={scheme.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 transition-colors hover:border-[#CFC7B6] dark:border-[#1F2E42] dark:bg-[#111C2B] dark:hover:border-[#324661]"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 transition-colors hover:border-[#CFC7B6] dark:border-[#1F2E42] dark:bg-[#111C2B] dark:hover:border-[#324661]"
                 >
                   <div>
                     <div className={`relative mb-4 flex h-28 items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br ${visual.color} px-4 text-white`}>
@@ -392,7 +392,7 @@ export function SchemesPage() {
 
           {/* Pagination */}
           {data && data.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[#E6E1D6] pt-4 dark:border-[#1F2E42]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1D6] pt-4 dark:border-[#1F2E42]">
               <p className="font-mono text-xs tabular-nums text-[#5B6777] dark:text-[#A9B4C2]">
                 {t.schemes.pageWord} {data.page} {t.schemes.ofWord} {data.totalPages}
               </p>
@@ -428,7 +428,7 @@ export function SchemesPage() {
   }
   return (
     <PublicLayout>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">{Content}</div>
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-10 sm:px-6 lg:px-8">{Content}</div>
     </PublicLayout>
   );
 }
