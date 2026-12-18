@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, ExternalLink, Search, SlidersHorizontal } from 'lucide-react';
+import { GraduationCap, Sprout, BriefcaseBusiness, HeartPulse, House, Users, Landmark, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, ExternalLink, Search, SlidersHorizontal } from 'lucide-react';
 import { INDIAN_STATES_AND_UTS } from '../../../backend/data/verifiedSchemes.ts';
 import { SCHEME_CATEGORIES, type EligibilityResult, type GovernmentScheme } from '../../../backend/types/index.ts';
 import {
@@ -309,12 +309,25 @@ export function SchemesPage() {
             {data?.items.map((rawScheme) => {
               const scheme = localizeScheme(rawScheme);
               const isSaved = savedIds.has(scheme.id);
+              const visual = [
+                {cat:'Education and Scholarships', icon:GraduationCap, color:'from-blue-700 to-indigo-500'},
+                {cat:'Farmers and Agriculture', icon:Sprout, color:'from-green-800 to-emerald-500'},
+                {cat:'Entrepreneurship and Business', icon:BriefcaseBusiness, color:'from-amber-700 to-orange-500'},
+                {cat:'Healthcare and Insurance', icon:HeartPulse, color:'from-rose-700 to-pink-500'},
+                {cat:'Housing', icon:House, color:'from-sky-800 to-cyan-500'},
+                {cat:'Women Empowerment', icon:Users, color:'from-violet-800 to-fuchsia-500'},
+              ].find(v=>scheme.categories.includes(v.cat as GovernmentScheme['categories'][number])) || {cat:scheme.categories[0],icon:Landmark,color:'from-slate-800 to-teal-600'};
+              const VisualIcon=visual.icon;
               return (
                 <article
                   key={scheme.id}
                   className="flex flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 transition-colors hover:border-[#CFC7B6] dark:border-[#1F2E42] dark:bg-[#111C2B] dark:hover:border-[#324661]"
                 >
                   <div>
+                    <div className={`relative mb-4 flex h-28 items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br ${visual.color} px-4 text-white`}>
+                      <span className="max-w-[70%] text-sm font-semibold">{translateCategory(visual.cat as GovernmentScheme['categories'][number],language)}</span>
+                      <VisualIcon className="h-14 w-14 opacity-80" aria-hidden="true"/>
+                    </div>
                     <div className="flex items-start justify-between gap-3">
                       <Link
                         to={`/schemes/${scheme.id}`}
