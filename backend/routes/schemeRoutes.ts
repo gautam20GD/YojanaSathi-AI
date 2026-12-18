@@ -39,6 +39,12 @@ router.get('/', (req: AuthenticatedRequest, res) => {
       kisan: ['farmer', 'agriculture', 'kisan'],
       student: ['student', 'scholarship', 'education'],
       naukri: ['employment', 'skill', 'job'],
+      'व्यापार': ['business','enterprise','msme'],
+      'किसान': ['farmer','agriculture','kisan'],
+      'छात्रवृत्ति': ['scholarship','education'],
+      'महिला': ['women','woman','girl'],
+      'पेंशन': ['pension','senior'],
+      'रोजगार': ['employment','skill','job'],
     };
     const terms = aliases[q] || [q];
     schemes = schemes.filter((s) => {
@@ -186,6 +192,14 @@ function handleEligibilityEvaluate(req: AuthenticatedRequest, res: import('expre
 
 router.post('/eligibility/evaluate', requireAuth, handleEligibilityEvaluate);
 router.post('/evaluate', requireAuth, handleEligibilityEvaluate);
+
+router.get('/catalog/stats', (_req, res) => {
+  const schemes = getDb().schemes.filter(s => !['Draft','Archived'].includes(s.verificationStatus));
+  const verified = schemes.filter(s => s.verificationStatus === 'Verified').length;
+  return res.json({total:schemes.length, verified, requiresReview:schemes.length-verified,
+    central:schemes.filter(s=>s.classification==='Central').length,
+    madhyaPradesh:schemes.filter(s=>s.applicableState==='Madhya Pradesh').length});
+});
 
 router.get('/:id', async (req: AuthenticatedRequest, res) => {
   const db = getDb();
