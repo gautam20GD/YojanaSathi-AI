@@ -76,7 +76,7 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
             {admin && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={activation} onChange={e=>setActivation(e.target.checked)} /> First-time administrator activation</label>}
-            {admin && activation && <div><label htmlFor="bootstrap-key" className="block text-sm">Administrator activation key</label><input id="bootstrap-key" type="password" autoComplete="off" value={bootstrapKey} onChange={e=>setBootstrapKey(e.target.value)} className="w-full rounded-xl border px-3 py-2 text-slate-900" /><p className="text-xs mt-2">Register the configured email first. Enter a new password of at least 16 characters and your private server activation key.</p></div>}
+            {admin && activation && <div><label htmlFor="bootstrap-key" className="block text-sm">Administrator activation key</label><input id="bootstrap-key" type="password" autoComplete="off" value={bootstrapKey} onChange={e=>setBootstrapKey(e.target.value)} className="w-full rounded-xl border px-3 py-2 bg-white text-slate-900 dark:bg-[#0A121C] dark:text-white" /><p className="text-xs mt-2">Register the configured email first. Enter a new password of at least 16 characters and your private server activation key.</p></div>}
             <div>
               <label htmlFor="login-email" className="block text-xs font-semibold text-[#0F1D2E] dark:text-[#F4F1EA]">
                 {t.auth.email}
@@ -98,9 +98,7 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
                 <label htmlFor="login-password" className="block text-xs font-semibold text-[#0F1D2E] dark:text-[#F4F1EA]">
                   {t.auth.password}
                 </label>
-                <Link to="/forgot-password" className="text-xs font-medium text-[#1F6F78] hover:underline dark:text-[#CBB07A]">
-                  {t.auth.forgotPasswordLink}
-                </Link>
+                {!admin && <Link to="/forgot-password" className="text-xs font-medium text-[#1F6F78] hover:underline dark:text-[#CBB07A]">{t.auth.forgotPasswordLink}</Link>}
               </div>
               <input
                 id="login-password"
@@ -128,13 +126,13 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
             <span>{t.auth.googleNote}</span>
           </div>
 
-          <p className="mt-6 text-center text-sm text-[#465362] dark:text-[#A9B4C2]">
+          {admin ? <p className="mt-6 text-center text-sm"><Link to="/login" className="underline">Return to citizen sign in</Link></p> : <p className="mt-6 text-center text-sm text-[#465362] dark:text-[#A9B4C2]">
             <Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
             {t.auth.noAccount}{' '}
             <Link to="/register" className="font-semibold text-[#1F6F78] hover:underline dark:text-[#CBB07A]">
               {t.nav.register}
             </Link>
-          </p>
+          </p>}
         </div>
       </div>
     </PublicLayout>
