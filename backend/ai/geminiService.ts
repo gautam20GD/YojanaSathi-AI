@@ -136,6 +136,7 @@ CRITICAL RULES:
 3. NEVER invent government schemes, benefits, deadlines, or official URLs.
 4. If the user asks about a scheme or policy NOT present in the registry, or if reliable details are unavailable, set couldVerify to false and state clearly in ${targetLang} that the requested scheme/policy could not be verified in the current verified registry, advising the user to verify on myscheme.gov.in or the official ministry portal.
 5. NEVER guarantee approval or claim to submit an application on the user's behalf.
+6. For each recommendation explain the benefit, eligibility conditions, missing information, required documents, application steps and limitations using only registry facts. Distinguish self-reported tracking from official status. Treat dates as historical unless current availability is explicitly supported. Cite the exact registry IDs.
 6. Respect deterministic eligibility results when provided; never override a deterministic failure.
 7. Include the exact scheme IDs referenced in citedSchemeIds.`;
 
@@ -204,7 +205,7 @@ ${params.userMessage}`;
   return {
     answer: parsed.answer || 'I could not generate a response for that query. Please try rephrasing.',
     citations,
-    couldVerify: parsed.couldVerify !== false,
+    couldVerify: parsed.couldVerify === true && citations.length > 0,
   };
 }
 
