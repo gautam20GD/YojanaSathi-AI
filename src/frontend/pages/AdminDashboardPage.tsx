@@ -31,6 +31,10 @@ const VERIFICATION_STATUS_OPTIONS: VerificationStatus[] = [
 export function AdminDashboardPage() {
   const { language, t, localizeScheme } = useLanguage();
   const [tab, setTab] = useState<'schemes' | 'feedback' | 'audit'>('schemes');
+  const [query,setQuery]=useState('');
+  const [filter,setFilter]=useState('All');
+  const [page,setPage]=useState(1);
+  const [overview,setOverview]=useState<{totalUsersCount:number;totalApplications:number;totalSavedSchemes:number;database:string}|null>(null);
   const [schemes, setSchemes] = useState<GovernmentScheme[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogRecord[]>([]);
@@ -52,12 +56,14 @@ export function AdminDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [sRes, fRes, aRes] = await Promise.all([
+      const [sRes, fRes, aRes, oRes] = await Promise.all([
         apiRequest<{ items: GovernmentScheme[] }>('/api/admin/schemes'),
         apiRequest<{ items: FeedbackRecord[] }>('/api/admin/feedback'),
         apiRequest<{ items: AdminAuditLogRecord[] }>('/api/admin/audit-logs'),
+        apiRequest<{totalUsersCount:number;totalApplications:number;totalSavedSchemes:number;database:string}>('/api/admin/overview'),
       ]);
       setSchemes(sRes.items);
+      setOverview(oRes);
       setFeedback(fRes.items);
       setAuditLogs(aRes.items);
     } catch (err) {
@@ -72,7 +78,8 @@ export function AdminDashboardPage() {
   }, [loadAdminData]);
 
   const updateSchemeVerification = async (id: string, verificationStatus: VerificationStatus) => {
-    const today = new Date().toISOString().slice(0, 10);
+    if (verificationStatus === 'Verified' && !window.confirm('Confirm that you personally checked the official source and eligibility details.')) return;
+    const today = verificationStatus === 'Verified' ? new Date().toISOString().slice(0, 10) : (schemes.find(s=>s.id===id)?.lastVerifiedDate || 'Not independently verified');
     const res = await apiRequest<{ item: GovernmentScheme }>(`/api/admin/schemes/${id}`, {
       method: 'PUT',
       body: JSON.stringify({ verificationStatus, lastVerifiedDate: today }),
@@ -82,6 +89,7 @@ export function AdminDashboardPage() {
   };
 
   const archiveScheme = async (id: string) => {
+    if (!window.confirm('Archive this scheme?')) return;
     const res = await apiRequest<{ item: GovernmentScheme }>(`/api/admin/schemes/${id}/archive`, {
       method: 'POST',
     });
@@ -106,11 +114,11 @@ export function AdminDashboardPage() {
           targetBeneficiaries: ['Eligible Citizens'],
           eligibilityRequirementsSummary: ['Verify detailed eligibility criteria on official portal.'],
           benefits: ['Refer official notification for current grant amount.'],
-          requiredDocuments: ['Identity Proof', 'Residence Proof', 'Bank Passbook'],
+          requiredDocuments: ['Check official source for required documents.'],
           applicationProcedure: ['Apply through official government portal.'],
           officialApplicationUrl: newAppUrl,
           officialSourceUrl: newSourceUrl,
-          lastVerifiedDate: new Date().toISOString().slice(0, 10),
+          lastVerifiedDate: 'Not independently verified',
           verificationStatus: 'Verification Required',
           criteria: {
             allowedStates: [newState],
@@ -137,6 +145,9 @@ export function AdminDashboardPage() {
     loadAdminData();
   };
 
+  const filtered=schemes.filter(s=>(filter==='All'||s.verificationStatus===filter)&&[s.name,s.shortCode,s.applicableState].join(' ').toLowerCase().includes(query.toLowerCase()));
+  const pages=Math.max(1,Math.ceil(filtered.length/20));
+  const visible=filtered.slice((Math.min(page,pages)-1)*20,Math.min(page,pages)*20);
   return (
     <DashboardLayout title={t.nav.adminConsole}>
       <div className="space-y-6">
@@ -155,6 +166,9 @@ export function AdminDashboardPage() {
           </button>
         </div>
 
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Object.entries({'Total schemes':schemes.length,'Marked verified':schemes.filter(s=>s.verificationStatus==='Verified').length,'Needs verification':schemes.filter(s=>!['Verified','Archived'].includes(s.verificationStatus)).length,'Registered users':overview?.totalUsersCount,'Tracked applications':overview?.totalApplications,'Saved schemes':overview?.totalSavedSchemes,'Database':overview?.database,'Audit entries (recent)':auditLogs.length}).map(([label,value])=><div key={label} className="min-w-0 rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><p className="text-xs opacity-75">{label}</p><p className="mt-2 break-words text-xl font-bold">{value??'—'}</p></div>)}
+        </div>
         {error && <ErrorBanner message={error} onRetry={loadAdminData} />}
 
         {showNewForm && (
@@ -276,8 +290,10 @@ export function AdminDashboardPage() {
         {loading ? (
           <LoadingSkeleton rows={4} />
         ) : tab === 'schemes' ? (
+          <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap gap-2"><input aria-label="Search schemes" placeholder="Search scheme or state" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} className="min-w-0 flex-1 rounded-xl border p-3 dark:bg-[#0A121C]"/><select aria-label="Verification filter" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}} className="rounded-xl border p-3 dark:bg-[#0A121C]">{['All',...VERIFICATION_STATUS_OPTIONS].map(s=><option key={s}>{s}</option>)}</select></div>
           <div className="overflow-x-auto rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#1F2E42] dark:bg-[#111C2B]">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-[#E6E1D6] bg-[#FAF8F4] dark:border-[#1F2E42] dark:bg-[#0E1826]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">{t.admin.colScheme}</th>
@@ -288,11 +304,11 @@ export function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E6E1D6] dark:divide-[#1F2E42]">
-                {schemes.map((s) => {
+                {visible.map((s) => {
                   const loc = localizeScheme(s);
                   return (
                     <tr key={s.id}>
-                      <td className="px-4 py-3 font-medium">{loc.name}</td>
+                      <td className="px-4 py-3 font-medium">{loc.name}<a href={/^https:\/\//i.test(s.officialSourceUrl)?s.officialSourceUrl:undefined} target="_blank" rel="noopener noreferrer" className="block text-xs underline mt-2">Official source</a></td>
                       <td className="px-4 py-3">{translateState(loc.applicableState, language)}</td>
                       <td className="px-4 py-3 font-mono tabular-nums">{loc.lastVerifiedDate}</td>
                       <td className="px-4 py-3">
@@ -324,6 +340,8 @@ export function AdminDashboardPage() {
                 })}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="rounded-lg border p-2 disabled:opacity-40">Previous</button><span>{filtered.length} matches · Page {Math.min(page,pages)} / {pages}</span><button disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="rounded-lg border p-2 disabled:opacity-40">Next</button></div>
           </div>
         ) : tab === 'feedback' ? (
           <div className="space-y-3">
