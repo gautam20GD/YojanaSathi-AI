@@ -6,13 +6,15 @@ import type { GovernmentScheme, SchemeCategory } from '../types/index.ts';
 export function loadBulkSchemes(): GovernmentScheme[] {
   const file = path.resolve(process.cwd(), 'backend/data/bulk-schemes.json');
   if (!fs.existsSync(file)) return [];
-  const rows = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>[];
+  let rows: Record<string, unknown>[];
+  try { const parsed = JSON.parse(fs.readFileSync(file, 'utf8')); if (!Array.isArray(parsed)) return []; rows = parsed.filter(r => r && typeof r === 'object'); } catch { console.warn('Bulk catalog unavailable; using built-in registry'); return []; }
   const seen = new Set<string>();
   return rows.flatMap((r): GovernmentScheme[] => {
     const get = (k: string) => typeof r[k] === 'string' ? (r[k] as string).trim() : '';
     const slug = get('Scheme Slug'), name = get('Scheme Name');
     if (!name || !/^[a-z0-9][a-z0-9-]*$/i.test(slug) || seen.has(slug)) return [];
     seen.add(slug);
+    if (!['Central Government','State / UT Government'].includes(get('Level'))) return [];
     const central = get('Level') === 'Central Government';
     const state = central ? 'All India' : get('State / UT / Ministry');
     const tags = get('Tags / Categories');
