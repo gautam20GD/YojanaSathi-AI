@@ -166,6 +166,7 @@ export function AdminDashboardPage() {
           </button>
         </div>
 
+        <p className="text-xs font-semibold tracking-wide text-[#1F6F78] dark:text-[#CBB07A]">ADMIN CONSOLE V2 · LIVE DATABASE METRICS</p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Object.entries({'Total schemes':schemes.length,'Marked verified':schemes.filter(s=>s.verificationStatus==='Verified').length,'Needs verification':schemes.filter(s=>!['Verified','Archived'].includes(s.verificationStatus)).length,'Registered users':overview?.totalUsersCount,'Tracked applications':overview?.totalApplications,'Saved schemes':overview?.totalSavedSchemes,'Database':overview?.database,'Audit entries (recent)':auditLogs.length}).map(([label,value])=><div key={label} className="min-w-0 rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><p className="text-xs opacity-75">{label}</p><p className="mt-2 break-words text-xl font-bold">{value??'—'}</p></div>)}
         </div>
@@ -292,7 +293,8 @@ export function AdminDashboardPage() {
         ) : tab === 'schemes' ? (
           <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap gap-2"><input aria-label="Search schemes" placeholder="Search scheme or state" value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}} className="min-w-0 flex-1 rounded-xl border p-3 dark:bg-[#0A121C]"/><select aria-label="Verification filter" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}} className="rounded-xl border p-3 dark:bg-[#0A121C]">{['All',...VERIFICATION_STATUS_OPTIONS].map(s=><option key={s}>{s}</option>)}</select></div>
-          <div className="overflow-x-auto rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#1F2E42] dark:bg-[#111C2B]">
+          <div className="grid gap-3 md:hidden">{visible.map(s=><article key={s.id} className="rounded-2xl border border-slate-300 p-4 dark:border-slate-700"><h3 className="font-semibold break-words">{s.name}</h3><p className="mt-2 text-sm opacity-75">{s.applicableState} · {s.lastVerifiedDate}</p><a href={/^https:\/\//i.test(s.officialSourceUrl)?s.officialSourceUrl:undefined} target="_blank" rel="noopener noreferrer" className="mt-2 block underline text-sm">Official source</a><div className="mt-3 flex flex-wrap gap-3"><select aria-label="Verification status" value={s.verificationStatus} onChange={e=>updateSchemeVerification(s.id,e.target.value as VerificationStatus).catch(err=>setError(String(err)))} className="max-w-full rounded-lg border p-2 dark:bg-[#0A121C]">{VERIFICATION_STATUS_OPTIONS.map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>archiveScheme(s.id).catch(err=>setError(String(err)))} className="rounded-lg border p-2">Archive</button></div></article>)}</div>
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#1F2E42] dark:bg-[#111C2B]">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="border-b border-[#E6E1D6] bg-[#FAF8F4] dark:border-[#1F2E42] dark:bg-[#0E1826]">
                 <tr>
