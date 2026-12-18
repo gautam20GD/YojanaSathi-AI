@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getDb, mutateDb } from '../db/store.ts';
+import { getDb, mutateDb, databaseMode } from '../db/store.ts';
 import type { AuthenticatedRequest } from '../middleware/auth.ts';
 import { requireAdmin, requireAuth } from '../middleware/auth.ts';
 import { SCHEME_CATEGORIES, type GovernmentScheme, type VerificationStatus } from '../types/index.ts';
@@ -94,9 +94,18 @@ router.get('/admin/overview', requireAuth, requireAdmin, (_req, res) => {
     statusCounts,
     openFeedbackCount: db.feedback.filter((f) => f.status === 'Open').length,
     totalUsersCount: db.users.length,
+    totalApplications: db.applications.length,
+    totalSavedSchemes: db.savedSchemes.length,
+    database: databaseMode(),
     totalAuditLogs: db.adminAuditLogs.length,
     categories: SCHEME_CATEGORIES,
   });
+});
+
+router.get('/admin/users', requireAuth, requireAdmin, (req, res) => {
+  const page = Math.max(1, Math.min(100000, Number(req.query.page) || 1));
+  const users = [...getDb().users].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return res.json({total:users.length,items:users.slice((page-1)*25,page*25).map(u=>({id:u.id,role:u.role,createdAt:u.createdAt}))});
 });
 
 router.get('/admin/schemes', requireAuth, requireAdmin, (_req, res) => {
