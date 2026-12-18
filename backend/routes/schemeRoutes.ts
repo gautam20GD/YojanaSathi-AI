@@ -22,14 +22,15 @@ router.get('/', (req: AuthenticatedRequest, res) => {
   const availability = typeof req.query.availability === 'string' ? req.query.availability.trim() : '';
   const eligibilityFilter = typeof req.query.eligibility === 'string' ? req.query.eligibility.trim() : '';
   const sort = typeof req.query.sort === 'string' ? req.query.sort.trim() : 'name';
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const pageSize = Math.min(24, Math.max(1, Number(req.query.pageSize) || 9));
+  const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
+  const pageSize = Math.min(24, Math.max(1, Math.floor(Number(req.query.pageSize) || 9)));
 
   // Public/citizen discovery only exposes non-Draft, non-Archived schemes
   let schemes = db.schemes.filter(
     (s) => s.verificationStatus !== 'Archived' && s.verificationStatus !== 'Draft'
   );
 
+  if (req.query.verification === 'Verified') schemes = schemes.filter(s => s.verificationStatus === 'Verified');
   if (q) {
     const aliases: Record<string, string[]> = {
       businessman: ['business', 'entrepreneur', 'enterprise', 'msme', 'self-employ'],
@@ -190,7 +191,7 @@ router.get('/:id', async (req: AuthenticatedRequest, res) => {
   const db = getDb();
   const lang = getRequestLanguage(req);
   const scheme = db.schemes.find((s) => s.id === req.params.id);
-  if (!scheme || (scheme.verificationStatus === 'Draft' && req.authUser?.role !== 'admin')) {
+  if (!scheme || ((scheme.verificationStatus === 'Draft' || scheme.verificationStatus === 'Archived') && req.authUser?.role !== 'admin')) {
     return res.status(404).json({ error: 'Scheme not found.' });
   }
 
