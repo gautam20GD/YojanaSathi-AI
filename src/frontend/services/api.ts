@@ -58,6 +58,10 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const data = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
 
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/api/auth/') && typeof window !== 'undefined' && token === getStoredToken()) {
+      setStoredToken(null);
+      window.dispatchEvent(new Event('ys-session-expired'));
+    }
     throw new ApiError(
       (data as { error?: string }).error || `Request failed with status ${res.status}`,
       res.status,
