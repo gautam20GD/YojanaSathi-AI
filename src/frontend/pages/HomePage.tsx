@@ -69,6 +69,7 @@ export function HomePage() {
                 className="relative z-10 block w-full h-[340px] object-cover object-center bg-white lg:h-[440px]"
               />
               <div className="absolute inset-0 flex items-center justify-center p-8 text-center text-white"><div><ShieldCheck className="mx-auto mb-4 h-16 w-16"/><p className="text-2xl font-bold">YojanaSathi AI</p><p className="mt-2">Discover • Understand • Apply • Track</p></div></div>
+              <div className="absolute right-4 top-4 z-20 flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-sm font-semibold text-slate-900 shadow-md"><img src="https://upload.wikimedia.org/wikipedia/en/4/41/Flag_of_India.svg" alt="National flag of India" className="h-7 w-10 rounded-sm object-contain" /> India</div>
               <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#0A121C]/85 via-[#0A121C]/35 to-transparent p-6 text-[#FAF8F4]">
                 <p className="font-display text-sm font-semibold">
                   {t.brand.name} — {t.brand.tagline}
