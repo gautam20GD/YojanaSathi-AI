@@ -1,4 +1,6 @@
 import { loadBulkSchemes } from '../data/bulkSchemes.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { Pool } from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import { INITIAL_VERIFIED_SCHEMES } from '../data/verifiedSchemes.ts';
@@ -98,14 +100,54 @@ function loadDbFromDisk(): DatabaseSchema {
   }
 }
 
-let dbCache: DatabaseSchema = loadDbFromDisk();
+const connectionString = process.env.DATABASE_URL;
+const pool = connectionString ? new Pool({connectionString, max: 3, connectionTimeoutMillis: 10000}) : null;
+const requestDb = new AsyncLocalStorage<{db: DatabaseSchema}>();
+let initialization: Promise<void> | undefined;
+async function initializePostgres() {
+  if (!pool) return;
+  if (!initialization) initialization = (async () => {
+    await pool.query('CREATE TABLE IF NOT EXISTS ys_app_state (id integer PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL)');
+    await pool.query('INSERT INTO ys_app_state (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify(createInitialDb())]);
+  })().catch(err => { initialization = undefined; throw err; });
+  await initialization;
+}
+export async function withDatabase(next: () => void) {
+  if (!pool) {
+    if (IS_VERCEL && process.env.VERCEL_ENV === 'production') throw new Error('Shared database not configured');
+    next(); return;
+  }
+  await initializePostgres();
+  const result = await pool.query('SELECT data FROM ys_app_state WHERE id = 1');
+  requestDb.run({db: hydrateDb(result.rows[0].data)}, next);
+}
+export function databaseMode() { return pool ? 'postgresql' : 'local-json'; }
+let dbCache: DatabaseSchema = pool ? createInitialDb() : loadDbFromDisk();
 let writeChain: Promise<void> = Promise.resolve();
 
 export function getDb(): DatabaseSchema {
-  return dbCache;
+  return requestDb.getStore()?.db ?? dbCache;
 }
 
 export async function mutateDb<T>(mutator: (db: DatabaseSchema) => T | Promise<T>): Promise<T> {
+  if (pool) {
+    await initializePostgres();
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const row = await client.query('SELECT data FROM ys_app_state WHERE id = 1 FOR UPDATE');
+      const current = hydrateDb(row.rows[0].data);
+      const result = await mutator(current);
+      await client.query('UPDATE ys_app_state SET data = $1::jsonb WHERE id = 1', [JSON.stringify(current)]);
+      await client.query('COMMIT');
+      const context = requestDb.getStore();
+      if (context) context.db = current;
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw error;
+    } finally { client.release(); }
+  }
   let result!: T;
   writeChain = writeChain.catch(() => {}).then(async () => {
     result = await mutator(dbCache);
