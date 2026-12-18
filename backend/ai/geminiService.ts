@@ -54,6 +54,24 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
       console.warn('[Gemini fallback]', {model, status, errorType: error instanceof Error ? error.name : typeof error});
     }
   }
+  // Direct REST fallback bypasses SDK transport failures for the same Gemini provider.
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) throw last;
+  const config = request.config;
+  const contents = typeof request.contents === 'string' ? [{role:'user',parts:[{text:request.contents}]}] : Array.isArray(request.contents) ? request.contents : [request.contents];
+  for (const model of models.slice(0,2)) {
+    try {
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.replace(/^models\//,''))+':generateContent', {
+        method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey}, signal:AbortSignal.timeout(12000),
+        body:JSON.stringify({contents,systemInstruction:typeof config?.systemInstruction==='string'?{parts:[{text:config.systemInstruction}]}:config?.systemInstruction,generationConfig:{responseMimeType:config?.responseMimeType,responseSchema:config?.responseSchema}})
+      });
+      if (!response.ok) { last=Object.assign(new Error('Gemini REST HTTP '+response.status),{status:response.status}); if ([401,403].includes(response.status)) throw last; continue; }
+      const data=await response.json() as {candidates?:{content?:{parts?:{text?:string;thought?:boolean}[]}}[]};
+      const text=data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
+      if (text?.trim()) return {text};
+      last=new Error('Empty Gemini REST response');
+    } catch(error) { last=error; if ([401,403].includes(Number((error as {status?:number})?.status))) throw error; }
+  }
   throw last;
 }
 
