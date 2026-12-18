@@ -39,7 +39,7 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleGenAI['models']['generateContent']>[0]) {
-  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-4-hydrogen'])];
   let last: unknown;
   for (const model of models) {
     try {
@@ -48,8 +48,10 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
       last = error;
       const status = Number((error as {status?: number; statusCode?: number})?.status || (error as {statusCode?: number})?.statusCode);
       const message = error instanceof Error ? error.message : String(error);
-      if (![404,429,500,502,503,504].includes(status) && !/UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|timeout|fetch failed/i.test(message)) throw error;
-      console.warn('[Gemini fallback]', {model, status});
+      if ([401,403].includes(status) || /API_KEY_INVALID|PERMISSION_DENIED/i.test(message)) throw error;
+      // SDK/network failures sometimes have no numeric status; try the next compatible model.
+      if (Number.isFinite(status) && ![400,404,408,429,500,502,503,504].includes(status)) throw error;
+      console.warn('[Gemini fallback]', {model, status, errorType: error instanceof Error ? error.name : typeof error});
     }
   }
   throw last;
