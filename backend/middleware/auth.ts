@@ -17,7 +17,7 @@ function extractToken(req: Request): string | null {
     const parts = cookieHeader.split(';').map((c) => c.trim());
     for (const part of parts) {
       if (part.startsWith('ys_session=')) {
-        return decodeURIComponent(part.slice('ys_session='.length));
+        try { return decodeURIComponent(part.slice('ys_session='.length)); } catch { return null; }
       }
     }
   }
@@ -35,7 +35,7 @@ export function attachAuth(req: AuthenticatedRequest, _res: Response, next: Next
   }
   const db = getDb();
   const user = db.users.find((u) => u.id === payload.uid);
-  if (user) {
+  if (user && user.role === payload.role) {
     req.authUser = user;
   }
   next();
