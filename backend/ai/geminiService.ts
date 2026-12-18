@@ -37,7 +37,7 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleGenAI['models']['generateContent']>[0]) {
-  const models = [...new Set([request.model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+  const models = [...new Set(['gemini-3.5-flash-lite', request.model, 'gemini-3.8-flash'])];
   let last: unknown;
   for (const model of models) {
     try {
@@ -107,7 +107,7 @@ export function mapGeminiError(error: unknown): { status: number; code: string; 
       message: 'Gemini AI is temporarily busy or unavailable. Please retry in a few moments.',
     };
   }
-  if (statusCode === 403 || statusCode === 400 || rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('PERMISSION_DENIED')) {
+  if (Number(statusCode) === 401 || Number(statusCode) === 403 || Number(statusCode) === 400 || rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('PERMISSION_DENIED')) {
     return {
       status: 502,
       code: 'GEMINI_AUTH_ERROR',
@@ -192,7 +192,7 @@ CITIZEN QUESTION:
 ${params.userMessage}`;
 
   const response = await generateWithFallback(ai, {
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     contents: prompt,
     config: {
       systemInstruction,
@@ -284,7 +284,7 @@ ${params.rawText ? `\nPASTE / EXTRACTED TEXT:\n${params.rawText}` : '\nExamine t
   parts.push({ text: textPrompt });
 
   const response = await generateWithFallback(ai, {
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     contents: { parts },
     config: {
       systemInstruction,
