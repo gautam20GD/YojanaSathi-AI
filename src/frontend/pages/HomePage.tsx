@@ -61,9 +61,9 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <div className="relative min-h-[320px] lg:h-full overflow-hidden rounded-2xl border border-[#E6E1D6] bg-gradient-to-br from-[#0F1D2E] via-[#1B3A4B] to-[#5F7F6E] dark:border-[#1F2E42]">
               <img
-                src="https://commons.wikimedia.org/wiki/Special:FilePath/SCHOOL%20STUDENTS.jpg?width=960"
+                src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85"
                 onError={e => { e.currentTarget.style.display = "none"; }}
-                alt="Students learning together in India"
+                alt="A group of young people spending time together outdoors"
                 referrerPolicy="no-referrer"
                 fetchPriority="high"
                 className="relative z-10 block w-full h-[340px] object-cover object-center bg-white lg:h-[440px]"
@@ -79,7 +79,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://commons.wikimedia.org/wiki/File:SCHOOL_STUDENTS.jpg" className="hover:underline">Illustrative education photo — Wikimedia Commons (source and license)</a></p>
+      <p className="mx-auto max-w-7xl px-4 pt-2 text-right text-[11px] text-slate-500"><a href="https://unsplash.com/" className="hover:underline">Illustrative community photo — Unsplash</a></p>
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h2 className="font-display text-2xl font-bold">Private scholarships and opportunities</h2>
         <p className="mt-2 text-sm">Independent discovery directory. Check current eligibility, deadlines and application instructions directly with each provider.</p>
