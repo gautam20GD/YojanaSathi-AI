@@ -8,6 +8,7 @@ import { translateCategory } from '../translations/domainLabels.ts';
 
 export function HomePage() {
   const { language, t } = useLanguage();
+  const [search, setSearch] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const faqs = [
@@ -33,6 +34,13 @@ export function HomePage() {
               {t.home.heroSubtitle}
             </p>
 
+            <form action="/schemes" className="mt-6 flex flex-wrap gap-2">
+              <input name="q" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search government schemes" placeholder="Search schemes, business, farmer, student..." className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900" />
+              <button type="submit" className="rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white">Search</button>
+            </form>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {['Business','Startup','Farmer','Student','Women','Pension'].map(term => <Link key={term} to={'/schemes?q='+encodeURIComponent(term)} className="rounded-full border border-slate-300 px-3 py-2 text-xs hover:underline">{term}</Link>)}
+            </div>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to="/schemes"
