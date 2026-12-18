@@ -80,17 +80,17 @@ export const INITIAL_VERIFIED_SCHEMES: GovernmentScheme[] = [
     applicationDeadlineIso: null,
     applicationAvailability: 'Open Year-Round',
     officialApplicationUrl: 'https://pmkisan.gov.in/',
-    officialSourceUrl: 'https://www.myscheme.gov.in/schemes/pm-kisan',
+    officialSourceUrl: 'https://www.pmkisan.gov.in/',
     lastVerifiedDate: '2026-10-15',
     verificationStatus: 'Verified',
     criteria: {
       minAge: 18,
       maxAge: null,
-      maxAnnualIncomeInr: 800000,
+      maxAnnualIncomeInr: null,
       allowedStates: ['All India'],
       allowedResidences: [],
       requiresFarmer: true,
-      specificConditionsNote: 'Applicant family must hold cultivable land and not be an income-tax assessee.',
+      specificConditionsNote: 'Confirm land ownership and all official exclusion categories, including income tax paid in the last assessment year. No fixed annual income ceiling is specified.'
     },
     faqs: [
       {
@@ -1027,4 +1027,175 @@ export const INITIAL_VERIFIED_SCHEMES: GovernmentScheme[] = [
     ],
     grievanceResource: 'Andhra Pradesh Rythu Seva Kendra / Citizen Helpline 1902',
   },
+{
+  "id": "msme-pms",
+  "name": "Procurement and Marketing Support Scheme",
+  "shortCode": "PMS",
+  "officialDescription": "Market access support for micro and small manufacturing and service enterprises.",
+  "department": "Ministry of Micro, Small and Medium Enterprises",
+  "classification": "Central",
+  "applicableState": "All India",
+  "categories": [
+    "Entrepreneurship and Business",
+    "Financial Assistance",
+    "Central Government Schemes"
+  ],
+  "targetBeneficiaries": [
+    "Business owners",
+    "MSMEs"
+  ],
+  "eligibilityRequirementsSummary": [
+    "Valid Udyam registration for manufacturing or service MSEs."
+  ],
+  "ageRestrictionsText": "Check component guidelines",
+  "incomeRestrictionsText": "Check component guidelines",
+  "educationRequirementsText": "Check component guidelines",
+  "categoryRestrictionsText": "Valid Udyam registration for manufacturing or service MSEs.",
+  "benefits": [
+    "Eligible trade fair participation and marketing assistance, subject to component rules."
+  ],
+  "requiredDocuments": [
+    "Confirm component-specific document list with the official authority"
+  ],
+  "applicationProcedure": [
+    "Read the official guidelines",
+    "Confirm eligibility and current application window",
+    "Follow the official application instructions"
+  ],
+  "preparationTasks": [
+    "Check enterprise registration and relevant supporting records"
+  ],
+  "applicationDatesText": "Confirm current availability on official portal",
+  "applicationDeadlineIso": null,
+  "applicationAvailability": "Check Official Portal",
+  "officialApplicationUrl": "https://my.msme.gov.in/MyMsme/Reg/COM_ViewEvent.aspx",
+  "officialSourceUrl": "https://www.msme.gov.in/offerings/schemes-and-services/details/marketing-promotion-schemes-1-QzMzETMtQWa",
+  "lastVerifiedDate": "2026-12-18",
+  "verificationStatus": "Needs Review",
+  "criteria": {
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "allowedStates": [
+      "All India"
+    ],
+    "allowedResidences": [],
+    "specificConditionsNote": "Valid Udyam registration for manufacturing or service MSEs. Manual confirmation required."
+  },
+  "faqs": []
+},
+{
+  "id": "msme-ic",
+  "name": "International Cooperation Scheme",
+  "shortCode": "IC",
+  "officialDescription": "Export market access and international business event support.",
+  "department": "Ministry of Micro, Small and Medium Enterprises",
+  "classification": "Central",
+  "applicableState": "All India",
+  "categories": [
+    "Entrepreneurship and Business",
+    "Financial Assistance",
+    "Central Government Schemes"
+  ],
+  "targetBeneficiaries": [
+    "Business owners",
+    "MSMEs"
+  ],
+  "eligibilityRequirementsSummary": [
+    "Eligible industry associations and government institutions; enterprise participation depends on the component."
+  ],
+  "ageRestrictionsText": "Check component guidelines",
+  "incomeRestrictionsText": "Check component guidelines",
+  "educationRequirementsText": "Check component guidelines",
+  "categoryRestrictionsText": "Eligible industry associations and government institutions; enterprise participation depends on the component.",
+  "benefits": [
+    "Support for eligible international exhibitions and market development activities."
+  ],
+  "requiredDocuments": [
+    "Confirm component-specific document list with the official authority"
+  ],
+  "applicationProcedure": [
+    "Read the official guidelines",
+    "Confirm eligibility and current application window",
+    "Follow the official application instructions"
+  ],
+  "preparationTasks": [
+    "Check enterprise registration and relevant supporting records"
+  ],
+  "applicationDatesText": "Confirm current availability on official portal",
+  "applicationDeadlineIso": null,
+  "applicationAvailability": "Check Official Portal",
+  "officialApplicationUrl": "https://www.msme.gov.in/offerings/schemes-and-services/details/marketing-promotion-schemes-2-YjNzETMtQWa",
+  "officialSourceUrl": "https://www.msme.gov.in/offerings/schemes-and-services/details/marketing-promotion-schemes-2-YjNzETMtQWa",
+  "lastVerifiedDate": "2026-12-18",
+  "verificationStatus": "Needs Review",
+  "criteria": {
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "allowedStates": [
+      "All India"
+    ],
+    "allowedResidences": [],
+    "specificConditionsNote": "Eligible industry associations and government institutions; enterprise participation depends on the component. Manual confirmation required."
+  },
+  "faqs": []
+},
+{
+  "id": "msme-sclcss",
+  "name": "Special Credit Linked Capital Subsidy Scheme",
+  "shortCode": "SCLCSS",
+  "officialDescription": "Capital subsidy for eligible SC/ST-owned micro and small enterprises.",
+  "department": "Ministry of Micro, Small and Medium Enterprises",
+  "classification": "Central",
+  "applicableState": "All India",
+  "categories": [
+    "Entrepreneurship and Business",
+    "Financial Assistance",
+    "Central Government Schemes"
+  ],
+  "targetBeneficiaries": [
+    "Business owners",
+    "MSMEs"
+  ],
+  "eligibilityRequirementsSummary": [
+    "SC/ST-owned manufacturing or service MSE with eligible institutional term loan for new machinery."
+  ],
+  "ageRestrictionsText": "Check component guidelines",
+  "incomeRestrictionsText": "Check component guidelines",
+  "educationRequirementsText": "Check component guidelines",
+  "categoryRestrictionsText": "SC/ST-owned manufacturing or service MSE with eligible institutional term loan for new machinery.",
+  "benefits": [
+    "25% subsidy on eligible machinery, capped at ₹25 lakh, subject to approval."
+  ],
+  "requiredDocuments": [
+    "Confirm component-specific document list with the official authority"
+  ],
+  "applicationProcedure": [
+    "Read the official guidelines",
+    "Confirm eligibility and current application window",
+    "Follow the official application instructions"
+  ],
+  "preparationTasks": [
+    "Check enterprise registration and relevant supporting records"
+  ],
+  "applicationDatesText": "Confirm current availability on official portal",
+  "applicationDeadlineIso": null,
+  "applicationAvailability": "Check Official Portal",
+  "officialApplicationUrl": "https://sclcss.msme.gov.in/",
+  "officialSourceUrl": "https://sclcss.msme.gov.in/",
+  "lastVerifiedDate": "2026-12-18",
+  "verificationStatus": "Needs Review",
+  "criteria": {
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "allowedStates": [
+      "All India"
+    ],
+    "allowedResidences": [],
+    "specificConditionsNote": "SC/ST-owned manufacturing or service MSE with eligible institutional term loan for new machinery. Manual confirmation required."
+  },
+  "faqs": []
+},
 ];
