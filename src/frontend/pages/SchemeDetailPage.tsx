@@ -55,6 +55,14 @@ export function SchemeDetailPage() {
   }, [user, id]);
 
   const scheme = rawScheme ? localizeScheme(rawScheme) : null;
+  const hi = language === 'hi';
+  const tr = (value: string) => hi ? ({
+    'Check official eligibility':'आधिकारिक पात्रता नियम देखें',
+    'Confirm current dates on official portal':'वर्तमान आवेदन तिथियाँ आधिकारिक पोर्टल पर देखें',
+    'Not independently verified':'स्वतंत्र सत्यापन अभी बाकी है',
+    'Official eligibility rules require manual verification.':'आधिकारिक पात्रता नियमों की पुष्टि आवश्यक है।'
+  } as Record<string,string>)[value] || value : value;
+  const guide = hi ? ['आधिकारिक स्रोत पर पात्रता और आवेदन की वर्तमान स्थिति जाँचें।','योजना में बताए गए आवश्यक दस्तावेज तैयार करें।','आधिकारिक निर्देशों के अनुसार ऑनलाइन या संबंधित कार्यालय में आवेदन करें।','यदि आवेदन संख्या या रसीद मिले तो सुरक्षित रखें।','आधिकारिक पोर्टल या कार्यालय से स्थिति जाँचें।'] : ['Check eligibility and current application availability at the official source.','Prepare the documents specified by the scheme.','Follow official instructions for online or office-based submission.','Keep any application reference or receipt issued.','Check progress with the official provider.'];
 
   const handleToggleSave = async () => {
     if (!user || !scheme) {
@@ -124,7 +132,7 @@ export function SchemeDetailPage() {
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                   <VerificationStatusText status={scheme.verificationStatus} />
                   <span className="font-mono tabular-nums text-[#5B6777] dark:text-[#A9B4C2]">
-                    {t.schemes.lastVerified}: {scheme.lastVerifiedDate}
+                    {t.schemes.lastVerified}: {tr(scheme.lastVerifiedDate)}
                   </span>
                   <span className="text-[#5B6777] dark:text-[#A9B4C2]">
                     {translateAvailability(scheme.applicationAvailability, language)}
@@ -164,24 +172,24 @@ export function SchemeDetailPage() {
 
             <p className="mt-5 text-sm leading-relaxed text-[#465362] dark:text-[#A9B4C2]">
               {scheme.officialDescription}
-            </p><div role="note" className="my-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">Use the eligibility explanation, required documents and application steps below before opening the official portal. Start tracking to manage your preparation and application reference. Final eligibility, deadlines and approval are determined by the government department.</div>
+            </p><div role="note" className="my-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">{hi ? 'आवेदन से पहले पात्रता, दस्तावेज और आवेदन प्रक्रिया देखें। आवेदन की तैयारी और संदर्भ संख्या अपने ट्रैकर में रखें। अंतिम पात्रता, समय सीमा और स्वीकृति संबंधित सरकारी विभाग तय करता है।' : 'Review eligibility, documents and application steps before applying. Track your preparation and reference here. Final eligibility, deadlines and approval are determined by the government department.'}</div>
 
             <div className="mt-6 grid gap-4 border-t border-[#E6E1D6] pt-5 sm:grid-cols-2 lg:grid-cols-4 dark:border-[#1F2E42]">
               <div>
                 <p className="text-xs font-semibold text-[#5F7F6E] dark:text-[#78A08B]">{t.schemes.ageCriteriaLabel}</p>
-                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{scheme.ageRestrictionsText}</p>
+                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{tr(scheme.ageRestrictionsText)}</p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#5F7F6E] dark:text-[#78A08B]">{t.schemes.incomeCriteriaLabel}</p>
-                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{scheme.incomeRestrictionsText}</p>
+                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{tr(scheme.incomeRestrictionsText)}</p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#5F7F6E] dark:text-[#78A08B]">{t.schemes.educationCriteriaLabel}</p>
-                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{scheme.educationRequirementsText}</p>
+                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{tr(scheme.educationRequirementsText)}</p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#5F7F6E] dark:text-[#78A08B]">{t.schemes.applicationDatesLabel}</p>
-                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{scheme.applicationDatesText}</p>
+                <p className="mt-1 text-xs text-[#0F1D2E] dark:text-[#F4F1EA]">{tr(scheme.applicationDatesText)}</p>
               </div>
             </div>
 
@@ -210,6 +218,14 @@ export function SchemeDetailPage() {
             </div>
           </section>
 
+          <section className="rounded-2xl border border-[#E6E1D6] bg-white p-6 dark:border-[#1F2E42] dark:bg-[#111C2B]">
+            <h3 className="text-lg font-bold">{hi ? 'आवेदन कैसे करें?' : 'How to apply'}</h3>
+            <p className="mt-2 text-sm opacity-80">{hi ? 'सामान्य मार्गदर्शन — योजना के वास्तविक नियम नीचे दिए आधिकारिक स्रोत से जाँचें।' : 'General guidance — confirm scheme-specific requirements with the official source.'}</p>
+            <ol className="mt-4 space-y-3">{guide.map((step,i)=><li key={step} className="flex gap-3 text-sm"><span className="font-bold text-teal-600">{i+1}.</span>{step}</li>)}</ol>
+            <div className="mt-5 flex flex-wrap gap-3"><a href={scheme.officialApplicationUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#1F6F78] px-4 py-3 text-sm font-semibold text-white">{hi?'आधिकारिक आवेदन निर्देश खोलें':'Open official application instructions'}</a><Link to="/eligibility" className="rounded-xl border px-4 py-3 text-sm">{hi?'पात्रता जाँचें':'Check eligibility'}</Link><Link to="/assistant" className="rounded-xl border px-4 py-3 text-sm">{hi?'AI से सहायता लें':'Ask AI for help'}</Link></div>
+            <p className="mt-4 text-xs opacity-80">{hi?'यह वेबसाइट सरकारी आवेदन जमा नहीं करती। ट्रैकर में दर्ज स्थिति स्वयं द्वारा अपडेट की जाती है।':'This website does not submit government applications. Tracker status is self-reported.'}</p>
+          </section>
+          {hi && /[A-Za-z]{4,}/.test(scheme.officialDescription) && <p role="note" className="rounded-xl border p-3 text-sm">इस योजना का मूल विवरण अंग्रेज़ी में उपलब्ध है। पूर्ण हिंदी अनुवाद अभी उपलब्ध नहीं है। आधिकारिक जानकारी को प्राथमिकता दें।</p>}
           {/* Deterministic Eligibility Breakdown (when signed in) */}
           {eligibility && (
             <section className="rounded-2xl border border-[#E6E1D6] bg-white p-6 dark:border-[#1F2E42] dark:bg-[#111C2B]">
@@ -229,7 +245,7 @@ export function SchemeDetailPage() {
                       eligibility.conditionsSatisfied.map((c) => (
                         <li key={c} className="flex items-start gap-1.5">
                           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1F6F78]" />
-                          <span>{c}</span>
+                          <span>{tr(c)}</span>
                         </li>
                       ))
                     )}
@@ -244,7 +260,7 @@ export function SchemeDetailPage() {
                       eligibility.missingInformation.map((c) => (
                         <li key={c} className="flex items-start gap-1.5">
                           <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A712A]" />
-                          <span>{c}</span>
+                          <span>{tr(c)}</span>
                         </li>
                       ))
                     )}
@@ -259,7 +275,7 @@ export function SchemeDetailPage() {
                       eligibility.conditionsNotSatisfied.map((c) => (
                         <li key={c} className="flex items-start gap-1.5">
                           <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9E3B3B]" />
-                          <span>{c}</span>
+                          <span>{tr(c)}</span>
                         </li>
                       ))
                     )}
@@ -327,7 +343,7 @@ export function SchemeDetailPage() {
   );
 
   if (user) {
-    return <DashboardLayout title={scheme?.shortCode || t.schemes.schemeDetailsTitle}>{Content}</DashboardLayout>;
+    return <DashboardLayout title={t.schemes.schemeDetailsTitle}>{Content}</DashboardLayout>;
   }
   return (
     <PublicLayout>
