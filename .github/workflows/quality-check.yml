@@ -14,15 +14,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run lint
         continue-on-error: true
       - run: npm test
       - name: Isolated load test
-        if: always()
+        if: success() || failure()
         run: |
-          npm start > /tmp/yojana-server.log 2>&1 &
+          test -d node_modules || exit 1
+          PORT=3000 npm start > /tmp/yojana-server.log 2>&1 &
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           const base='http://127.0.0.1:3000';
