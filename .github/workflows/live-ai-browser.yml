@@ -26,6 +26,7 @@ jobs:
             assert.equal(response.status,200);
             assert.ok((await response.json()).results?.length>0);
           }
+          let browserFailure;
           const browser=await chromium.launch();
           try {
             for(const width of [390,1440]){
@@ -37,7 +38,7 @@ jobs:
               console.log('scheme cards',await page.locator('article').count());
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Scheme layout overflow');
               assert.ok(await page.locator('article').count()>0);
-              const photos=page.locator('article img');
+              const photos=page.locator('article img:visible');
               const count=await photos.count();
               assert.ok(count>0,'Scheme photos missing');
               for(let i=0;i<Math.min(count,12);i++){
@@ -49,7 +50,7 @@ jobs:
               console.log('Scheme image loading verified',width,Math.min(count,12));
               await page.close();
             }
-          } finally {await browser.close();}
+          } catch(error) { browserFailure=error; console.error('Browser verification failed',error.message); } finally {await browser.close();}
           const password='Test!'+randomUUID();
           const reg=await fetch(base+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Automated Test Citizen',email:randomUUID()+'@example.com',password,confirmPassword:password,preferredLanguage:'en',acceptTerms:true})});
           console.log('registration',reg.status);
@@ -85,4 +86,5 @@ jobs:
           }finally{
             const d=await fetch(base+'/api/auth/account',{method:'DELETE',headers});console.log('test account cleanup',d.status);
           }
+          if(browserFailure) throw browserFailure;
           JS
