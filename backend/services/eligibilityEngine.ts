@@ -649,6 +649,7 @@ export function evaluateEligibility(
     }
   }
 
+  if (scheme.verificationStatus !== 'Verified') missingInformation.push('Official eligibility rules require manual verification.');
   // Final deterministic classification
   let classification: EligibilityClassification;
   let reason: string;
