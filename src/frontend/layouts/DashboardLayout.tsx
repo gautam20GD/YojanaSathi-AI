@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  Info,
   Bookmark,
   Bot,
   CheckSquare,
@@ -86,6 +87,7 @@ export function DashboardLayout({
     { to: '/notifications', label: t.nav.notifications, icon: Bell },
     { to: '/profile', label: t.nav.myProfile, icon: User },
     { to: '/settings', label: t.nav.settings, icon: Settings },
+    { to: '/about', label: language === 'hi' ? 'हमारे बारे में' : 'About Us', icon: Info },
   ];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -175,7 +177,7 @@ export function DashboardLayout({
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-white shadow-xl dark:bg-[#0E1826]">
+          <aside className="relative z-10 w-72 max-w-[85vw] overflow-y-auto bg-white shadow-xl dark:bg-[#0E1826]">
             {SidebarContent}
           </aside>
         </div>
