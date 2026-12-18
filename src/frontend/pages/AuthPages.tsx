@@ -19,6 +19,8 @@ type LoginFormValues = {
 
 export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
   const { login } = useAuth();
+  const [activation, setActivation] = useState(false);
+  const [bootstrapKey, setBootstrapKey] = useState("");
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [apiError, setApiError] = useState<string | null>(null);
@@ -43,6 +45,11 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
   const onSubmit = async (values: LoginFormValues) => {
     setApiError(null);
     try {
+      if (admin && activation) {
+        await apiRequest('/api/auth/admin/bootstrap', {method:'POST', body:JSON.stringify({...values, bootstrapKey})});
+        setBootstrapKey('');
+        setActivation(false);
+      }
       await login(values.email, values.password);
       navigate(admin ? '/admin' : '/dashboard', { replace: true });
     } catch (err) {
@@ -68,6 +75,8 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+            {admin && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={activation} onChange={e=>setActivation(e.target.checked)} /> First-time administrator activation</label>}
+            {admin && activation && <div><label htmlFor="bootstrap-key" className="block text-sm">Administrator activation key</label><input id="bootstrap-key" type="password" autoComplete="off" value={bootstrapKey} onChange={e=>setBootstrapKey(e.target.value)} className="w-full rounded-xl border px-3 py-2 text-slate-900" /><p className="text-xs mt-2">Register the configured email first. Enter a new password of at least 16 characters and your private server activation key.</p></div>}
             <div>
               <label htmlFor="login-email" className="block text-xs font-semibold text-[#0F1D2E] dark:text-[#F4F1EA]">
                 {t.auth.email}
