@@ -1,0 +1,52 @@
+name: Live AI and browser verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install playwright --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          import {randomUUID} from 'node:crypto';
+          const base='https://yojanasathi-ai-v2.vercel.app';
+          const browser=await chromium.launch();
+          try {
+            for(const width of [390,1440]){
+              const page=await browser.newPage({viewport:{width,height:900}});
+              await page.goto(base,{waitUntil:'networkidle'});
+              console.log('viewport',width,'overflow',await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
+              console.log('images',JSON.stringify(await page.locator('img').evaluateAll(imgs=>imgs.map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0})))));
+              await page.goto(base+'/schemes',{waitUntil:'networkidle'});
+              console.log('scheme cards',await page.locator('article').count());
+              assert.ok(await page.locator('article').count()>0);
+              await page.close();
+            }
+          } finally {await browser.close();}
+          const password='Test!'+randomUUID();
+          const reg=await fetch(base+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:'Automated Test Citizen',email:randomUUID()+'@example.com',password,confirmPassword:password,preferredLanguage:'en',acceptTerms:true})});
+          console.log('registration',reg.status);
+          assert.equal(reg.status,201);
+          const {token}=await reg.json();
+          assert.ok(token);
+          const headers={'Content-Type':'application/json',Authorization:'Bearer '+token};
+          try{
+            const r=await fetch(base+'/api/ai/chat',{method:'POST',headers,body:JSON.stringify({message:'Explain PM KISAN in simple English and cite its official source.',language:'en',includeProfile:false}),signal:AbortSignal.timeout(90000)});
+            const j=await r.json();
+            console.log('AI',r.status,JSON.stringify({code:j.code,error:j.error,answer:j.assistantMessage?.content,citations:j.assistantMessage?.citations}));
+            assert.equal(r.status,200);
+            assert.ok(j.assistantMessage?.content?.length>20);
+          }finally{
+            const d=await fetch(base+'/api/auth/account',{method:'DELETE',headers});console.log('test account cleanup',d.status);
+          }
+          JS
