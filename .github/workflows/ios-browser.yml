@@ -34,7 +34,8 @@ jobs:
               await page.locator('footer').scrollIntoViewIfNeeded();
               assert.ok(await page.evaluate(()=>scrollY>0),'Page must scroll');
               await page.goto(base+'/schemes',{waitUntil:'domcontentloaded'});
-              await page.locator('article').first().waitFor({state:'visible',timeout:30000});
+              await page.waitForURL('**/login', {timeout:30000});
+            await page.locator('input[type="password"]').first().waitFor({state:'visible',timeout:30000});
               await page.screenshot({path:'screenshots/'+name+'-schemes.png',fullPage:true});
               assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Scheme overflow');
               assert.deepEqual(errors,[]);
