@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { Info } from 'lucide-react';
+import { Info, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import type { LanguageCode } from '../../../backend/types/index.ts';
 import { ErrorBanner } from '../components/UiPrimitives.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -19,6 +19,7 @@ type LoginFormValues = {
 
 export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
   const { login } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
   const [activation, setActivation] = useState(false);
   const [bootstrapKey, setBootstrapKey] = useState("");
   const { t } = useLanguage();
@@ -59,9 +60,9 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
 
   return (
     <PublicLayout>
-      <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
         <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 sm:p-8 dark:border-[#1F2E42] dark:bg-[#111C2B]">
-          <h1 className="font-display text-2xl font-bold text-[#0F1D2E] dark:text-[#F4F1EA]">
+          <div className="mb-5 flex items-center gap-3"><span className="rounded-2xl bg-teal-700 p-3 text-white"><ShieldCheck size={26}/></span><div><p className="font-bold">YojanaSathi AI</p><p className="text-xs opacity-75">Independent citizen guidance</p></div></div><h1 className="font-display text-2xl font-bold text-[#0F1D2E] dark:text-[#F4F1EA]">
             {admin ? 'Administrator sign in' : t.auth.loginTitle}
           </h1>
           <p className="mt-1.5 text-sm text-[#465362] dark:text-[#A9B4C2]">
@@ -102,11 +103,12 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
               </div>
               <input
                 id="login-password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 {...register('password')}
                 className="mt-1.5 w-full rounded-xl border border-[#E6E1D6] bg-[#FAF8F4] px-3.5 py-2.5 text-sm dark:border-[#1F2E42] dark:bg-[#0A121C]"
               />
+              <button type="button" aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)} className="mt-2 inline-flex items-center gap-2 text-xs font-medium">{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>} {showPassword ? "Hide password" : "Show password"}</button>
               {errors.password && (
                 <p className="mt-1 text-xs text-[#9E3B3B] dark:text-[#E58A8A]">{errors.password.message}</p>
               )}
@@ -127,7 +129,7 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
           </div>
 
           {admin ? <p className="mt-6 text-center text-sm"><Link to="/login" className="underline">Return to citizen sign in</Link></p> : <p className="mt-6 text-center text-sm text-[#465362] dark:text-[#A9B4C2]">
-            <Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
+            <Link to="/schemes" className="block mb-3 font-semibold underline">Browse schemes without signing in</Link><Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
             {t.auth.noAccount}{' '}
             <Link to="/register" className="font-semibold text-[#1F6F78] hover:underline dark:text-[#CBB07A]">
               {t.nav.register}
