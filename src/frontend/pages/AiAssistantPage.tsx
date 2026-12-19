@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, MessageSquarePlus, Send, Trash2 } from 'lucide-react';
 import type { ChatMessageRecord, ConversationRecord } from '../../../backend/types/index.ts';
 import { ErrorBanner } from '../components/UiPrimitives.tsx';
@@ -21,12 +21,17 @@ export function AiAssistantPage() {
   const [input, setInput] = useState('');
   const [voiceLanguage, setVoiceLanguage] = useState('hi-IN');
   const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const stopAudio = useCallback(() => { window.speechSynthesis?.cancel(); const r = recognitionRef.current; recognitionRef.current = null; if(r) { r.onresult = null; r.onerror = null; r.onend = null; try { r.abort(); } catch {} } }, []);
+  useEffect(() => { const stop = () => { stopAudio(); setListening(false); }; const hidden = () => { if(document.hidden) stop(); }; window.addEventListener('pagehide', stop); document.addEventListener('visibilitychange', hidden); return () => { window.removeEventListener('pagehide', stop); document.removeEventListener('visibilitychange', hidden); stopAudio(); }; }, [stopAudio, activeConvId]);
   const startVoice = () => {
     const w = window as unknown as {SpeechRecognition?: new()=>any; webkitSpeechRecognition?: new()=>any};
     const Recognition = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Recognition) { setError('Voice input is unavailable in this browser. Please type your question.'); return; }
     try {
+      stopAudio();
       const recognition = new Recognition();
+      recognitionRef.current = recognition;
       recognition.lang = voiceLanguage;
       recognition.interimResults = false;
       recognition.onresult = (event: any) => setInput(event.results[0][0].transcript);
@@ -204,7 +209,7 @@ export function AiAssistantPage() {
         <section className="flex min-h-[540px] flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 lg:col-span-8 dark:border-[#1F2E42] dark:bg-[#111C2B]">
           <div>
             <p className="text-xs text-[#5B6777] dark:text-[#A9B4C2]">{t.assistant.subtitle}</p>
-            <div className="mt-3 flex flex-wrap gap-2 items-center"><label htmlFor="voice-lang">Voice language</label><select id="voice-lang" value={voiceLanguage} onChange={e=>setVoiceLanguage(e.target.value)} className="rounded border p-2"><option value="hi-IN">Hindi</option><option value="en-IN">English</option><option value="mr-IN">Marathi</option></select><button type="button" disabled={listening || sending} onClick={startVoice} className="rounded bg-teal-700 px-3 py-2 text-white">{listening?'Listening…':'🎙 Speak'}</button><button type="button" onClick={()=>window.speechSynthesis?.cancel()} className="rounded border px-3 py-2">Stop audio</button></div>
+            <div className="mt-3 flex flex-wrap gap-2 items-center"><label htmlFor="voice-lang">Voice language</label><select id="voice-lang" value={voiceLanguage} onChange={e=>setVoiceLanguage(e.target.value)} className="rounded border p-2"><option value="hi-IN">Hindi</option><option value="en-IN">English</option><option value="mr-IN">Marathi</option></select><button type="button" disabled={listening || sending} onClick={startVoice} className="rounded bg-teal-700 px-3 py-2 text-white">{listening?'Listening…':'🎙 Speak'}</button><button type="button" onClick={()=>{stopAudio();setListening(false);}} className="rounded border px-3 py-2">Stop audio</button></div>
           </div>
 
           <div className="my-4 flex-1 space-y-4 overflow-y-auto pr-1 max-h-[460px]">
@@ -246,7 +251,8 @@ export function AiAssistantPage() {
                       <ul className="mt-1 space-y-1">
                         {m.citations.map((c) => (
                           <li key={c.schemeName} className="flex flex-wrap items-center gap-2">
-                            <a
+                            {/^https:\/\/(www\.)?(pmkisan\.gov\.in|scholarships\.gov\.in)(\/|$)/i.test(c.officialSourceUrl) ? <a
+                              onClick={stopAudio}
                               href={c.officialSourceUrl}
                               target="_blank"
                               rel="noreferrer"
@@ -254,7 +260,7 @@ export function AiAssistantPage() {
                             >
                               <span>{c.schemeName}</span>
                               <ExternalLink className="h-3 w-3" />
-                            </a>
+                            </a> : <span>{c.schemeName} — department link pending review</span>}
                             <span className="font-mono text-[11px] text-[#64748B]">
                               ({translateVerificationStatus(c.verificationStatus, language)} · {c.lastVerifiedDate})
                             </span>
