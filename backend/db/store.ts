@@ -114,7 +114,7 @@ function loadDbFromDisk(): DatabaseSchema {
 }
 
 const connectionString = process.env.SUPABASE_DATABASE_URL?.trim() || process.env.DATABASE_URL;
-const pool = connectionString ? new Pool({connectionString, max: 3, connectionTimeoutMillis: 10000}) : null;
+const pool = connectionString ? new Pool({connectionString, max: 1, idleTimeoutMillis: 1000, allowExitOnIdle: true, connectionTimeoutMillis: 10000}) : null;
 const requestDb = new AsyncLocalStorage<{db: DatabaseSchema}>();
 let initialization: Promise<void> | undefined;
 async function initializePostgres() {
