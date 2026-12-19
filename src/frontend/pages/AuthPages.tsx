@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { Info, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import type { LanguageCode } from '../../../backend/types/index.ts';
@@ -19,6 +19,7 @@ type LoginFormValues = {
 
 export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
   const { login } = useAuth();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [activation, setActivation] = useState(false);
   const [bootstrapKey, setBootstrapKey] = useState("");
@@ -52,7 +53,8 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
         setActivation(false);
       }
       await login(values.email, values.password);
-      navigate(admin ? '/admin' : '/dashboard', { replace: true });
+      const from = location.state?.from;
+      navigate(admin ? '/admin' : typeof from === 'string' && /^\/(?!\/|\\)/.test(from) && !from.includes('\\') ? from : '/dashboard', { replace: true });
     } catch (err) {
       setApiError(err instanceof Error ? err.message : t.common.errorGeneric);
     }
@@ -129,7 +131,7 @@ export function LoginPage({ admin = false }: { admin?: boolean } = {}) {
           </div>
 
           {admin ? <p className="mt-6 text-center text-sm"><Link to="/login" className="underline">Return to citizen sign in</Link></p> : <p className="mt-6 text-center text-sm text-[#465362] dark:text-[#A9B4C2]">
-            <Link to="/schemes" className="block mb-3 font-semibold underline">Browse schemes without signing in</Link><Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
+            <Link to="/admin/login" className="block mb-3 font-semibold underline">Administrator sign in</Link>
             {t.auth.noAccount}{' '}
             <Link to="/register" className="font-semibold text-[#1F6F78] hover:underline dark:text-[#CBB07A]">
               {t.nav.register}
