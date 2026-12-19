@@ -121,6 +121,18 @@ export async function withDatabase(next: () => void) {
   const result = await pool.query('SELECT data FROM ys_app_state WHERE id = 1');
   requestDb.run({db: hydrateDb(result.rows[0].data)}, next);
 }
+// Emergency public-only snapshot: no accounts, private records or writes.
+let publicSnapshot: DatabaseSchema | undefined;
+export function withPublicCatalog(next: () => void) {
+  if (!publicSnapshot) {
+    publicSnapshot = createInitialDb();
+    publicSnapshot.schemes = publicSnapshot.schemes.filter(s => !['Archived','Draft'].includes(s.verificationStatus)).map(s => ({
+      ...s, verificationStatus: 'Needs Review' as const,
+      lastVerifiedDate: 'Snapshot; current verification unavailable',
+    }));
+  }
+  requestDb.run({db: publicSnapshot}, next);
+}
 export function databaseMode() { return pool ? 'postgresql' : 'local-json'; }
 let dbCache: DatabaseSchema = pool ? createInitialDb() : loadDbFromDisk();
 let writeChain: Promise<void> = Promise.resolve();
