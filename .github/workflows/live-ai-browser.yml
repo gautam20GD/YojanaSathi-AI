@@ -40,7 +40,7 @@ jobs:
               assert.ok(await page.locator('article').count()>0);
               const photos=page.locator('article img:visible');
               const count=await photos.count();
-              assert.ok(count>0,'Scheme photos missing');
+              assert.equal(count,0,'Scheme cards should use the requested photo-free design');
               for(let i=0;i<Math.min(count,12);i++){
                 const img=photos.nth(i);
                 await img.scrollIntoViewIfNeeded();
