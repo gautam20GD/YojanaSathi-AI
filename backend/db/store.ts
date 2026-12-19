@@ -113,6 +113,7 @@ function loadDbFromDisk(): DatabaseSchema {
   }
 }
 
+// Production uses the configured transaction pooler when available.
 const connectionString = process.env.SUPABASE_DATABASE_URL?.trim() || process.env.DATABASE_URL;
 const pool = connectionString ? new Pool({connectionString, max: 1, idleTimeoutMillis: 1000, allowExitOnIdle: true, connectionTimeoutMillis: 10000}) : null;
 const requestDb = new AsyncLocalStorage<{db: DatabaseSchema}>();
