@@ -138,7 +138,7 @@ export function AboutPage() {
           <p className="text-xs font-semibold uppercase tracking-widest">Medi-Caps University · Academic project</p>
           <h2 className="mt-2 text-2xl font-bold">Meet the YojanaSathi AI team</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">{['Gautam Dharviya','Harshit Dhakad','Aakriti Jaiswal'].map(name=><div key={name} className="rounded-xl border border-slate-300 p-4 dark:border-slate-700"><p className="font-semibold">{name}</p><p className="text-sm opacity-75">Project team</p></div>)}</div>
-          <p className="mt-5 font-semibold">Project mentor: Jyoti Kukde</p>
+          <section aria-label="Project Mentor" className="mt-6 rounded-2xl border border-teal-600/30 bg-teal-600/5 p-6"><h3 className="text-xs font-semibold uppercase tracking-widest">Project Mentor</h3><p className="mt-2 text-xl font-bold">Jyoti Kukade</p><p className="mt-1 text-sm opacity-75">Medi-Caps University</p></section>
           <p className="mt-3 text-sm">YojanaSathi AI is an independent academic project, not an official government portal. Confirm eligibility and application details with the relevant provider.</p>
           <Link to="/dashboard" className="mt-4 inline-block underline">Return to dashboard</Link>
         </section>
