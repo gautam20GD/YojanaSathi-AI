@@ -1,5 +1,7 @@
 # YojanaSathi AI — Your Intelligent Guide to Government Schemes
 
+[![Live demo](https://img.shields.io/badge/Live%20Demo-Open-8257E5?style=for-the-badge)](https://yojanasathi-ai-v2.vercel.app/) [![Developer portfolio](https://img.shields.io/badge/Developer-Portfolio-181717?style=for-the-badge)](https://gd-portfolio-ochre.vercel.app/)
+
 **Tagline:** *The Right Scheme. The Right Guidance. The Right Opportunity.*
 
 YojanaSathi AI is a full-stack public civic-tech platform that helps Indian citizens discover relevant Central and State government schemes, verify eligibility through a transparent deterministic backend engine, prepare official application documents, track self-reported application progress, understand rejection notices, and interact in 7 Indian languages.
@@ -57,3 +59,9 @@ NODE_ENV=production npm start
 - `docs/TESTING.md` — Automated unit, integration, and browser verification
 - `docs/DEPLOYMENT.md` — Hosting, environment variables, and Firebase migration
 - `docs/PRIVACY_AND_SECURITY.md` — Citizen data protection and privacy commitments
+
+---
+
+## Developer links
+
+[GitHub profile](https://github.com/gautam20GD) · [Portfolio and case studies](https://gd-portfolio-ochre.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/gautam-dharviya-185761292)
