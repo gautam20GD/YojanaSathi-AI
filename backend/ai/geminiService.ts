@@ -54,8 +54,10 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
     }
   }
   // Prefer models actually exposed to this API key; never enable billing.
-  const models = [...new Set([...(discovered.filter(m => !m.includes('lite') && !m.includes('latest'))), ...discovered, request.model])].slice(0,5);
+  const models = [...new Set([...(discovered.filter(m => m.includes('lite') && !m.includes('latest'))), ...discovered.filter(m => !m.includes('latest')), request.model])].slice(0,5);
   let last: unknown;
+  let quotaError: unknown;
+  const exhausted = new Set<string>();
   for (const model of models) {
     try {
       const response = await ai.models.generateContent({...request, model});
@@ -68,6 +70,7 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
       if ([401,403].includes(status) || /API_KEY_INVALID|PERMISSION_DENIED/i.test(message)) throw error;
       // SDK/network failures sometimes have no numeric status; try the next compatible model.
       if (Number.isFinite(status) && ![400,404,408,429,500,502,503,504].includes(status)) throw error;
+      if (status === 429) { quotaError = error; exhausted.add(model); }
       console.warn('[Gemini fallback]', {model, status, errorType: error instanceof Error ? error.name : typeof error});
     }
   }
@@ -76,20 +79,20 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
   if (!apiKey) throw last;
   const config = request.config;
   const contents = typeof request.contents === 'string' ? [{role:'user',parts:[{text:request.contents}]}] : Array.isArray(request.contents) ? request.contents : [request.contents];
-  for (const model of models.slice(0,3)) {
+  for (const model of models.filter(m => !exhausted.has(m)).slice(0,3)) {
     try {
       const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.replace(/^models\//,''))+':generateContent', {
         method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey}, signal:AbortSignal.timeout(12000),
         body:JSON.stringify({contents,systemInstruction:typeof config?.systemInstruction==='string'?{parts:[{text:config.systemInstruction}]}:config?.systemInstruction,generationConfig:{responseMimeType:config?.responseMimeType,responseSchema:config?.responseSchema}})
       });
-      if (!response.ok) { last=Object.assign(new Error('Gemini REST HTTP '+response.status),{status:response.status}); if ([401,403].includes(response.status)) throw last; continue; }
+      if (!response.ok) { last=Object.assign(new Error('Gemini REST HTTP '+response.status),{status:response.status}); if (response.status === 429) quotaError = last; if ([401,403].includes(response.status)) throw last; continue; }
       const data=await response.json() as {candidates?:{content?:{parts?:{text?:string;thought?:boolean}[]}}[]};
       const text=data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
       if (text?.trim()) return {text};
       last=new Error('Empty Gemini REST response');
     } catch(error) { last=error; if ([401,403].includes(Number((error as {status?:number})?.status))) throw error; }
   }
-  throw last;
+  throw quotaError || last;
 }
 
 export function mapGeminiError(error: unknown): { status: number; code: string; message: string } {
