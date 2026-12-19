@@ -300,11 +300,11 @@ export function SchemesPage() {
       {provider!=='Government' && <section className="space-y-3">
         <h3 className="text-lg font-bold">Private scholarships</h3>
         <p className="text-xs">Provider sources reviewed 19 Dec 2026. No automatic eligibility or award guarantee. Government filters do not establish private eligibility.</p>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map((item)=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><img src={`https://images.unsplash.com/${(/reliance/i.test(item.name) ? 'photo-1523050854058-8df90110c9f1' : /jindal/i.test(item.name) ? 'photo-1509062522246-3755977927d7' : 'photo-1581092921461-eab62e97a780')}?auto=format&fit=crop&w=480&q=65`} onError={e=>{const img=e.currentTarget;if(img.dataset.failed){img.style.display='none';return;}img.dataset.failed='1';img.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=480&q=65';}} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="mb-3 aspect-[16/9] w-full rounded-xl object-cover"/><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">{privateMatches.map((item)=><article key={item.name} className="min-w-0 rounded-2xl border border-slate-300 p-5"><p className="text-xs font-semibold">Private scholarship · Provider source reviewed</p><h4 className="mt-2 font-bold">{item.name}</h4><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs">{item.status}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline" href={item.url} target="_blank" rel="noopener noreferrer">Official provider <ExternalLink className="h-4 w-4"/></a></article>)}</div>
         {!privateMatches.length && <p className="text-sm">No private matches for these filters.</p>}
       </section>}
       {provider!=='Private' && <>
-      <h3 className="text-lg font-bold">Government schemes</h3><p className="text-xs opacity-70">Illustrative photographs from Unsplash; fallback images may be generic, not official scheme photographs.</p>
+      <h3 className="text-lg font-bold">Government schemes</h3>
       {error && <ErrorBanner message={error} onRetry={loadSchemes} />}
 
       {loading ? (
@@ -338,25 +338,12 @@ export function SchemesPage() {
                 {cat:'Women Empowerment', icon:Users, color:'from-violet-800 to-fuchsia-500'},
               ].find(v=>scheme.categories.includes(v.cat as GovernmentScheme['categories'][number])) || {cat:scheme.categories[0],icon:Landmark,color:'from-slate-800 to-teal-600'};
               const VisualIcon=visual.icon;
-              const subject = (rawScheme.name + ' ' + rawScheme.officialDescription).toLowerCase();
-              const themes: [RegExp,string][] = [
-                [/fish|marine|aquaculture/, 'photo-1544551763-46a013bb70d5'],
-                [/handicraft|artisan|pottery|craft|handloom|coir/, 'photo-1493106641515-6b5631de4bb9'],
-                [/industrial|manufactur|factory|machinery/, 'photo-1581092921461-eab62e97a780'],
-                [/scholarship|student|education|college/, 'photo-1523050854058-8df90110c9f1'],
-                [/farmer|agricultur|crop|irrigation/, 'photo-1500382017468-9049fed747ef'],
-                [/hospital|health|medical/, 'photo-1519494026892-80bbd2d6fd0d'],
-                [/housing|house construction/, 'photo-1564013799919-ab600027ffc6'],
-                [/employment|training|skill|enterprise|business/, 'photo-1521737711867-e3b97375f902'],
-              ];
-              const photo = themes.find(([pattern])=>pattern.test(rawScheme.name.toLowerCase()))?.[1] || themes.find(([pattern])=>pattern.test(subject))?.[1];
               return (
                 <article
                   key={scheme.id}
                   className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-5 transition-colors hover:border-[#CFC7B6] dark:border-[#1F2E42] dark:bg-[#111C2B] dark:hover:border-[#324661]"
                 >
                   <div>
-                    {photo && <img src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=480&q=65`} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{const img=e.currentTarget;if(img.dataset.failed){img.style.display='none';return;}img.dataset.failed='1';img.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=480&q=65';}} className="mb-3 aspect-[16/9] w-full rounded-xl object-cover"/>}
                     <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-300"><VisualIcon className="h-4 w-4" aria-hidden="true"/>{translateCategory(visual.cat as GovernmentScheme['categories'][number],language)}</p>
                     <div className="flex items-start justify-between gap-3">
                       <Link
@@ -404,16 +391,7 @@ export function SchemesPage() {
                     >
                       {t.schemes.viewDetails} →
                     </Link>
-                    <a
-                      href={scheme.officialApplicationUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${t.schemes.officialPortalAria}: ${scheme.shortCode}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#5B6777] hover:text-[#0F1D2E] dark:text-[#A9B4C2] dark:hover:text-[#F4F1EA]"
-                    >
-                      <span>{t.schemes.portalShort}</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
+                    <Link to={`/schemes/${scheme.id}#application-guide`} className="text-xs font-medium text-teal-700 dark:text-teal-300">{language==='hi'?'आवेदन की तैयारी':'How to apply'}</Link>
                   </div>
                 </article>
               );
