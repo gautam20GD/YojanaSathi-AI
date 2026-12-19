@@ -56,6 +56,19 @@ function createInitialDb(): DatabaseSchema {
   };
 }
 
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (value !== null && typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    return '{' + Object.keys(obj).filter(k => obj[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canonical(obj[k])).join(',') + '}';
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+function serializeDb(db: DatabaseSchema): string {
+  const base = new Map(createInitialDb().schemes.map(s => [s.id, canonical(s)]));
+  return JSON.stringify({...db, schemes: db.schemes.filter(s => base.get(s.id) !== canonical(s))});
+}
+
 function hydrateDb(parsed: Partial<DatabaseSchema>): DatabaseSchema {
   const base = createInitialDb();
   return {
@@ -108,7 +121,7 @@ async function initializePostgres() {
   if (!pool) return;
   if (!initialization) initialization = (async () => {
     await pool.query('CREATE TABLE IF NOT EXISTS ys_app_state (id integer PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL)');
-    await pool.query('INSERT INTO ys_app_state (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify(createInitialDb())]);
+    await pool.query('INSERT INTO ys_app_state (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING', [JSON.stringify({...createInitialDb(), schemes: []})]);
   })().catch(err => { initialization = undefined; throw err; });
   await initialization;
 }
@@ -150,7 +163,7 @@ export async function mutateDb<T>(mutator: (db: DatabaseSchema) => T | Promise<T
       const row = await client.query('SELECT data FROM ys_app_state WHERE id = 1 FOR UPDATE');
       const current = hydrateDb(row.rows[0].data);
       const result = await mutator(current);
-      await client.query('UPDATE ys_app_state SET data = $1::jsonb WHERE id = 1', [JSON.stringify(current)]);
+      await client.query('UPDATE ys_app_state SET data = $1::jsonb WHERE id = 1', [serializeDb(current)]);
       await client.query('COMMIT');
       const context = requestDb.getStore();
       if (context) context.db = current;
