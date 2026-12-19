@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withDatabase, databaseMode } from './backend/db/store.ts';
+import { withDatabase, withPublicCatalog, databaseMode } from './backend/db/store.ts';
 import { attachAuth } from './backend/middleware/auth.ts';
 import adminRoutes from './backend/routes/adminRoutes.ts';
 import aiRoutes from './backend/routes/aiRoutes.ts';
@@ -18,11 +18,17 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
-  app.use('/api', (_req, res, next) => {
+  app.use('/api', (req, res, next) => {
+    const publicCatalog = (req.method === 'GET' && /^\/schemes(?:\/[^/]+|\/catalog\/stats)?\/?$/.test(req.path)) || (req.method === 'POST' && /^\/(?:schemes|eligibility)\/(?:eligibility\/)?evaluate\/?$/.test(req.path));
     withDatabase(next).catch((err: unknown) => {
       const e = err as {code?: string; message?: string};
       const code = !process.env.DATABASE_URL ? 'DB_NOT_CONFIGURED' : /^[A-Z0-9_]{3,20}$/.test(e.code || '') ? e.code : 'DB_CONNECTION_FAILED';
       console.error('Database initialization failed', code);
+      if (publicCatalog) {
+        res.set('X-Catalog-Mode', 'offline-snapshot');
+        res.set('Cache-Control', 'no-store');
+        return withPublicCatalog(next);
+      }
       res.status(503).json({error:'Shared database temporarily unavailable. Please retry.', code});
     });
   });
