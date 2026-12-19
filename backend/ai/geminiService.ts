@@ -31,6 +31,7 @@ function getGeminiClient(): GoogleGenAI {
     apiKey,
     httpOptions: {
       timeout: 12000,
+      apiVersion: 'v1beta',
 
     },
   });
@@ -53,7 +54,7 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
     }
   }
   // Prefer models actually exposed to this API key; never enable billing.
-  const models = [...new Set(discovered.length ? discovered : [request.model])].slice(0,3);
+  const models = [...new Set([...(discovered.filter(m => !m.includes('lite') && !m.includes('latest'))), ...discovered, request.model])].slice(0,5);
   let last: unknown;
   for (const model of models) {
     try {
@@ -75,7 +76,7 @@ async function generateWithFallback(ai: GoogleGenAI, request: Parameters<GoogleG
   if (!apiKey) throw last;
   const config = request.config;
   const contents = typeof request.contents === 'string' ? [{role:'user',parts:[{text:request.contents}]}] : Array.isArray(request.contents) ? request.contents : [request.contents];
-  for (const model of models.slice(0,2)) {
+  for (const model of models.slice(0,3)) {
     try {
       const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.replace(/^models\//,''))+':generateContent', {
         method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':apiKey}, signal:AbortSignal.timeout(12000),
