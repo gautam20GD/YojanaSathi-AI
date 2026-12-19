@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './frontend/context/AuthContext.tsx';
 import { LanguageProvider, useLanguage } from './frontend/context/LanguageContext.tsx';
 import { ThemeProvider } from './frontend/context/ThemeContext.tsx';
@@ -32,11 +32,12 @@ function AuthLoadingScreen() {
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) {
     return <AuthLoadingScreen />;
   }
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{from: location.pathname + location.search + location.hash}} replace />;
   }
   return <>{children}</>;
 }
@@ -124,11 +125,11 @@ function AppRoutes() {
     <Routes>
       {/* Public pages */}
       <Route path="/" element={<HomePage />} />
-      <Route path="/schemes" element={<SchemesPage />} />
-      <Route path="/schemes/:id" element={<SchemeDetailPage />} />
+      <Route path="/schemes" element={<ProtectedRoute><SchemesPage /></ProtectedRoute>} />
+      <Route path="/schemes/:id" element={<ProtectedRoute><SchemeDetailPage /></ProtectedRoute>} />
       <Route path="/eligibility" element={<ProtectedRoute><EligibilityCheckerPage /></ProtectedRoute>} />
-      <Route path="/how-it-works" element={<HowItWorksPage />} />
-      <Route path="/about" element={<AboutPage />} />
+      <Route path="/how-it-works" element={<ProtectedRoute><HowItWorksPage /></ProtectedRoute>} />
+      <Route path="/about" element={<ProtectedRoute><AboutPage /></ProtectedRoute>} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />
       <Route path="/terms" element={<TermsPage />} />
 
